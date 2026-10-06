@@ -1,22 +1,209 @@
 /* ============================================================
-   ITFLYMODE — фон (PCB + точки) + scroll-анимации + sticky
+   ITFLYMODE — фон (PCB + точки) + сетка + scroll-анимации + sticky
    ============================================================ */
 
 document.addEventListener('DOMContentLoaded', function () {
+
+    /* ============================================================
+       0. АНИМИРОВАННАЯ СЕТКА — патчи (клетки всегда квадратные)
+       ============================================================ */
+
+    const GRID_STEP = 56; // размер клетки в px — одинаковый везде
+
+    function buildGrid(svgEl) {
+        if (!svgEl) return;
+        const NS = 'http://www.w3.org/2000/svg';
+
+        let pool = [];
+        let currentW = 0;
+        let currentH = 0;
+        let tickTimeout = null;
+
+        function clearTimers() {
+            if (tickTimeout) { clearTimeout(tickTimeout); tickTimeout = null; }
+        }
+
+        function getFreeLine() {
+            for (let i = 0; i < pool.length; i++) {
+                if (!pool[i].busy) return pool[i];
+            }
+            return null;
+        }
+
+        function animateItem(item, axis, ox, oy, delay) {
+            const el = item.el;
+            el.style.transformOrigin = `${ox}px ${oy}px`;
+            const scaleStart = axis === 'h' ? 'scaleX(0)' : 'scaleY(0)';
+
+            const drawDur = 400 + Math.random() * 350;
+            const holdDur = 900 + Math.random() * 1600;
+            const fadeDur = 400 + Math.random() * 300;
+
+            setTimeout(() => {
+                const appear = el.animate([
+                    { opacity: 0, transform: scaleStart },
+                    { opacity: 1, transform: 'scale(1)' }
+                ], {
+                    duration: drawDur,
+                    easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+                    fill: 'forwards'
+                });
+
+                appear.onfinish = () => {
+                    setTimeout(() => {
+                        const fade = el.animate([
+                            { opacity: 1, transform: 'scale(1)' },
+                            { opacity: 0, transform: scaleStart }
+                        ], {
+                            duration: fadeDur,
+                            easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+                            fill: 'forwards'
+                        });
+                        fade.onfinish = () => {
+                            el.style.opacity = '0';
+                            el.style.transform = '';
+                            item.busy = false;
+                        };
+                    }, holdDur);
+                };
+            }, delay);
+        }
+
+        function spawnPatch() {
+            const w = currentW;
+            const h = currentH;
+            if (!w || !h) return;
+
+            const maxCols = Math.floor(w / GRID_STEP);
+            const maxRows = Math.floor(h / GRID_STEP);
+            if (maxCols < 1 || maxRows < 1) return;
+
+            // Размер патча в клетках — уменьшается, если контейнер маленький
+            const patchW = Math.max(1, Math.min(
+                3 + Math.floor(Math.random() * 3),
+                maxCols
+            ));
+            const patchH = Math.max(1, Math.min(
+                2 + Math.floor(Math.random() * 3),
+                maxRows
+            ));
+
+            const cx = Math.floor(Math.random() * Math.max(1, maxCols - patchW + 1));
+            const cy = Math.floor(Math.random() * Math.max(1, maxRows - patchH + 1));
+
+            const x0 = cx * GRID_STEP;
+            const y0 = cy * GRID_STEP;
+            const x1 = (cx + patchW) * GRID_STEP;
+            const y1 = (cy + patchH) * GRID_STEP;
+
+            // продолжение линий за границы — чтобы не было замкнутого квадрата
+            const ext = GRID_STEP * 0.55;
+            const baseDelay = Math.random() * 100;
+
+            // Вертикальные
+            for (let i = 0; i <= patchW; i++) {
+                const item = getFreeLine();
+                if (!item) break;
+                const x = x0 + i * GRID_STEP;
+                const yStart = Math.max(0, y0 - ext);
+                const yEnd   = Math.min(h, y1 + ext);
+
+                item.el.setAttribute('x1', x);
+                item.el.setAttribute('y1', yStart);
+                item.el.setAttribute('x2', x);
+                item.el.setAttribute('y2', yEnd);
+                item.busy = true;
+
+                const fromTop = Math.random() > 0.5;
+                const oy = fromTop ? yStart : yEnd;
+                animateItem(item, 'v', x, oy, baseDelay + Math.random() * 200);
+            }
+
+            // Горизонтальные
+            for (let j = 0; j <= patchH; j++) {
+                const item = getFreeLine();
+                if (!item) break;
+                const y = y0 + j * GRID_STEP;
+                const xStart = Math.max(0, x0 - ext);
+                const xEnd   = Math.min(w, x1 + ext);
+
+                item.el.setAttribute('x1', xStart);
+                item.el.setAttribute('y1', y);
+                item.el.setAttribute('x2', xEnd);
+                item.el.setAttribute('y2', y);
+                item.busy = true;
+
+                const fromLeft = Math.random() > 0.5;
+                const ox = fromLeft ? xStart : xEnd;
+                animateItem(item, 'h', ox, y, baseDelay + Math.random() * 200);
+            }
+        }
+
+        function startTick() {
+            function tick() {
+                spawnPatch();
+                tickTimeout = setTimeout(tick, 280 + Math.random() * 380);
+            }
+            tickTimeout = setTimeout(tick, 300);
+        }
+
+        // ---- Установка/пересборка под реальный размер контейнера ----
+        function setup() {
+            clearTimers();
+
+            const parent = svgEl.parentElement;
+            if (!parent) return;
+            const w = parent.clientWidth;
+            const h = parent.clientHeight;
+            if (!w || !h) return;
+            if (w === currentW && h === currentH) return;
+
+            currentW = w;
+            currentH = h;
+
+            svgEl.innerHTML = '';
+            svgEl.setAttribute('viewBox', `0 0 ${w} ${h}`);
+            svgEl.setAttribute('preserveAspectRatio', 'none');
+            pool = [];
+
+            const poolSize = Math.min(400, Math.max(120, Math.floor((w * h) / 2500)));
+            for (let i = 0; i < poolSize; i++) {
+                const l = document.createElementNS(NS, 'line');
+                l.style.opacity = '0';
+                svgEl.appendChild(l);
+                pool.push({ el: l, busy: false });
+            }
+
+            startTick();
+        }
+
+        // Задержка после ресайза, чтобы не дёргалось
+        let resizeTimer = null;
+        window.addEventListener('resize', function () {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(setup, 200);
+        });
+
+        requestAnimationFrame(setup);
+    }
+
+    const headerGrid = document.querySelector('header .grid-lines');
+    const footerGrid = document.querySelector('footer .grid-lines');
+
+    buildGrid(headerGrid);
+    buildGrid(footerGrid);
+
 
     /* ===== 1. ФОН: дорожки PCB + бегущие точки ===== */
     const svg = `
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
     <defs>
         <style>
-            .trace { fill: none; stroke: #c5cdd6; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1; }
-            .trace2 { fill: none; stroke: #c5cdd6; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
-            .pad { fill: #c5cdd6; }
-            .via { fill: none; stroke: #c5cdd6; stroke-width: 1.2; }
-            .dot {
-                fill: #ffffff;
-                filter: drop-shadow(0 0 4px #ffffff) drop-shadow(0 0 8px rgba(170, 204, 255, 0.9));
-            }
+            .trace { fill: none; stroke: #7a8ba3; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.2; }
+            .trace2 { fill: none; stroke: #7a8ba3; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.2; }
+            .pad { fill: #7a8ba3; }
+            .via { fill: none; stroke: #7a8ba3; stroke-width: 1.4; }
+            .dot { fill: #FFC107; filter: drop-shadow(0 0 5px #FFC107) drop-shadow(0 0 10px rgba(255,193,7,0.9)); }
         </style>
 
         <g id="pcb-base">
@@ -124,16 +311,12 @@ document.addEventListener('DOMContentLoaded', function () {
     function revealInitialSections() {
         const vh = window.innerHeight;
         let visibleIndex = 0;
-
         sections.forEach(function (section) {
             const rect = section.getBoundingClientRect();
-
             if (rect.top < vh && rect.bottom > 0) {
                 section.style.transitionDelay = (visibleIndex * 0.15) + 's';
                 visibleIndex++;
-                requestAnimationFrame(function () {
-                    section.classList.add('visible');
-                });
+                requestAnimationFrame(function () { section.classList.add('visible'); });
             }
         });
     }
@@ -146,22 +329,16 @@ document.addEventListener('DOMContentLoaded', function () {
                 sectionObserver.unobserve(entry.target);
             }
         });
-    }, {
-        threshold: 0.08,
-        rootMargin: '0px 0px -60px 0px'
-    });
+    }, { threshold: 0.08, rootMargin: '0px 0px -60px 0px' });
 
     revealInitialSections();
     sections.forEach(function (section) {
-        if (!section.classList.contains('visible')) {
-            sectionObserver.observe(section);
-        }
+        if (!section.classList.contains('visible')) sectionObserver.observe(section);
     });
 
 
-    /* ===== 2.5. КОММЕНТАРИИ-ПАРАГРАФЫ: появление при скролле ===== */
+    /* ===== 2.5. КОММЕНТАРИИ-ПАРАГРАФЫ ===== */
     const comments = document.querySelectorAll('.section:not(.centered) > p');
-
     const vh = window.innerHeight;
     let commentIndex = 0;
     comments.forEach(function (comment) {
@@ -169,9 +346,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (rect.top < vh && rect.bottom > 0) {
             comment.style.transitionDelay = (commentIndex * 0.12) + 's';
             commentIndex++;
-            requestAnimationFrame(function () {
-                comment.classList.add('comment-visible');
-            });
+            requestAnimationFrame(function () { comment.classList.add('comment-visible'); });
         }
     });
 
@@ -183,27 +358,19 @@ document.addEventListener('DOMContentLoaded', function () {
                 commentObserver.unobserve(entry.target);
             }
         });
-    }, {
-        threshold: 0.2,
-        rootMargin: '0px 0px -40px 0px'
-    });
+    }, { threshold: 0.2, rootMargin: '0px 0px -40px 0px' });
 
     comments.forEach(function (comment) {
-        if (!comment.classList.contains('comment-visible')) {
-            commentObserver.observe(comment);
-        }
+        if (!comment.classList.contains('comment-visible')) commentObserver.observe(comment);
     });
 
 
-    /* ===== 3. НАВИГАЦИЯ: компактность при скролле ===== */
+    /* ===== 3. НАВИГАЦИЯ ===== */
     const nav = document.querySelector('nav');
     if (nav) {
         const onScroll = function () {
-            if (window.scrollY > 80) {
-                nav.classList.add('scrolled');
-            } else {
-                nav.classList.remove('scrolled');
-            }
+            if (window.scrollY > 80) nav.classList.add('scrolled');
+            else nav.classList.remove('scrolled');
         };
         window.addEventListener('scroll', onScroll, { passive: true });
         onScroll();
