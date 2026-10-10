@@ -1,10 +1,12 @@
 /* ============================================================
    ITFLYMODE — ОБЩИЙ ФАЙЛ СТИЛЕЙ
    Стиль: white / charcoal / yellow accent
-   Шрифт заголовков: Archivo Black Italic
+   Шрифт заголовков: Montserrat (кириллица + italic)
+   Шрифт шапки: Archivo Black Italic
+   Тема переключается кликом по логотипу
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800;1,900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800;1,900&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800;1,900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap');
 
 
 /* ============================================================
@@ -25,7 +27,7 @@ html {
 
 body {
     font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    color: #1f1f1f;
+    color: #3a3a3a;
     line-height: 1.6;
     min-height: 100vh;
     background: transparent;
@@ -37,29 +39,29 @@ body {
 
 ::selection {
     background: rgba(255, 193, 7, 0.35);
-    color: #1f1f1f;
+    color: #3a3a3a;
 }
 
 
 /* ============================================================
-   02. ШАПКА САЙТА (header)
+   02. ШАПКА САЙТА
    ============================================================ */
 
 header {
     background:
         radial-gradient(ellipse 80% 70% at 50% -20%, rgba(255, 193, 7, 0.08) 0%, transparent 70%),
         linear-gradient(180deg, #ffffff 0%, #fafafa 100%);
-    color: #1f1f1f;
+    color: #3a3a3a;
     padding: 52px 0 46px;
     text-align: center;
     position: relative;
     overflow: hidden;
-    border-bottom: 1px solid rgba(31, 31, 31, 0.06);
+    border-bottom: 1px solid rgba(58, 58, 58, 0.06);
 }
 
 
 /* ============================================================
-   АНИМИРОВАННАЯ СЕТКА — патчи + маска затухания у центра
+   АНИМИРОВАННАЯ СЕТКА
    ============================================================ */
 
 .grid-lines {
@@ -73,7 +75,6 @@ header {
     display: block;
     overflow: hidden;
 
-    /* Затухание у центра (где логотип и текст), ярче к краям */
     -webkit-mask-image: radial-gradient(
         ellipse 65% 80% at 50% 50%,
         rgba(0, 0, 0, 0.05) 0%,
@@ -92,8 +93,6 @@ header {
     mask-repeat: no-repeat;
 }
 
-/* Подвал — низкий, поэтому радиальная маска там не работает.
-   Используем линейную горизонтальную: видно по краям, гаснет в центре (где email). */
 footer .grid-lines {
     -webkit-mask-image: linear-gradient(
         90deg,
@@ -112,7 +111,7 @@ footer .grid-lines {
 }
 
 .grid-lines line {
-    stroke: rgba(31, 31, 31, 0.10);
+    stroke: rgba(58, 58, 58, 0.10);
     stroke-width: 1;
     stroke-linecap: round;
     opacity: 0;
@@ -120,7 +119,7 @@ footer .grid-lines {
 
 
 /* ============================================================
-   ЛОГОТИП
+   ЛОГОТИП — кликабельный, переключает тему
    ============================================================ */
 
 .logo {
@@ -132,8 +131,15 @@ footer .grid-lines {
     animation: logoBreath 4.5s ease-in-out infinite;
     position: relative;
     z-index: 1;
+    cursor: pointer;
     transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
                 filter 0.5s ease;
+}
+
+.logo:focus,
+.logo:focus-visible,
+.logo:active:focus {
+    outline: none !important;
 }
 
 @keyframes logoBreath {
@@ -152,6 +158,12 @@ footer .grid-lines {
     filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.12))
             drop-shadow(0 0 40px rgba(255, 193, 7, 0.45));
     animation-play-state: paused;
+}
+
+.logo:active {
+    transform: scale(0.94) rotate(-3deg);
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.08))
+            drop-shadow(0 0 30px rgba(255, 193, 7, 0.55));
 }
 
 .logo .l-frame {
@@ -219,7 +231,7 @@ footer .grid-lines {
 
 
 /* ============================================================
-   НАЗВАНИЕ
+   НАЗВАНИЕ (шапка) — Archivo
    ============================================================ */
 
 header h1 {
@@ -234,7 +246,7 @@ header h1 {
     position: relative;
     z-index: 1;
     line-height: 1;
-    color: #1f1f1f;
+    color: #3a3a3a;
     text-transform: uppercase;
 }
 
@@ -243,14 +255,14 @@ header h1 .title-part {
     will-change: transform, opacity, text-shadow;
 }
 
-header h1 .part-it { color: #1f1f1f; }
+header h1 .part-it { color: #3a3a3a; }
 
 header h1 .part-fly {
     color: #FFC107;
     text-shadow: 0 0 22px rgba(255, 193, 7, 0.28);
 }
 
-header h1 .part-mode { color: #1f1f1f; }
+header h1 .part-mode { color: #3a3a3a; }
 
 body.home header h1 .title-part { opacity: 0; }
 
@@ -303,12 +315,12 @@ body:not(.home) header h1 .part-mode { animation-name: glowCycleMODE; }
 
 @keyframes glowCycleIT {
     0%       { filter: drop-shadow(0 0 0 transparent); }
-    3%       { filter: drop-shadow(0 0 14px rgba(31, 31, 31, 0.4)); }
-    17%      { filter: drop-shadow(0 0 14px rgba(31, 31, 31, 0.4)); }
+    3%       { filter: drop-shadow(0 0 14px rgba(58, 58, 58, 0.4)); }
+    17%      { filter: drop-shadow(0 0 14px rgba(58, 58, 58, 0.4)); }
     20%      { filter: drop-shadow(0 0 0 transparent); }
     60%      { filter: drop-shadow(0 0 0 transparent); }
-    63%      { filter: drop-shadow(0 0 14px rgba(31, 31, 31, 0.4)); }
-    87%      { filter: drop-shadow(0 0 14px rgba(31, 31, 31, 0.4)); }
+    63%      { filter: drop-shadow(0 0 14px rgba(58, 58, 58, 0.4)); }
+    87%      { filter: drop-shadow(0 0 14px rgba(58, 58, 58, 0.4)); }
     90%      { filter: drop-shadow(0 0 0 transparent); }
     100%     { filter: drop-shadow(0 0 0 transparent); }
 }
@@ -327,11 +339,11 @@ body:not(.home) header h1 .part-mode { animation-name: glowCycleMODE; }
 
 @keyframes glowCycleMODE {
     0%, 40%  { filter: drop-shadow(0 0 0 transparent); }
-    43%      { filter: drop-shadow(0 0 14px rgba(31, 31, 31, 0.4)); }
-    57%      { filter: drop-shadow(0 0 14px rgba(31, 31, 31, 0.4)); }
+    43%      { filter: drop-shadow(0 0 14px rgba(58, 58, 58, 0.4)); }
+    57%      { filter: drop-shadow(0 0 14px rgba(58, 58, 58, 0.4)); }
     60%      { filter: drop-shadow(0 0 0 transparent); }
-    63%      { filter: drop-shadow(0 0 14px rgba(31, 31, 31, 0.4)); }
-    87%      { filter: drop-shadow(0 0 14px rgba(31, 31, 31, 0.4)); }
+    63%      { filter: drop-shadow(0 0 14px rgba(58, 58, 58, 0.4)); }
+    87%      { filter: drop-shadow(0 0 14px rgba(58, 58, 58, 0.4)); }
     90%      { filter: drop-shadow(0 0 0 transparent); }
     100%     { filter: drop-shadow(0 0 0 transparent); }
 }
@@ -422,7 +434,7 @@ nav {
             backdrop-filter: blur(24px) saturate(180%);
     padding: 16px 12px;
     text-align: center;
-    border-bottom: 1px solid rgba(31, 31, 31, 0.06);
+    border-bottom: 1px solid rgba(58, 58, 58, 0.06);
     transition: padding 0.3s ease, background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
     overflow: hidden;
 }
@@ -456,13 +468,13 @@ nav a::after {
     box-shadow: 0 0 6px rgba(255, 193, 7, 0.5);
 }
 
-nav a:hover { color: #1f1f1f; }
+nav a:hover { color: #3a3a3a; }
 nav a:hover::after { width: 100%; }
 
 nav.scrolled {
     padding: 11px 12px;
     background: rgba(255, 255, 255, 0.96);
-    border-bottom-color: rgba(31, 31, 31, 0.08);
+    border-bottom-color: rgba(58, 58, 58, 0.08);
     box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
 }
 
@@ -479,7 +491,7 @@ nav.scrolled {
 
 .section {
     background: #ffffff;
-    border: 1px solid rgba(31, 31, 31, 0.07);
+    border: 1px solid rgba(58, 58, 58, 0.07);
     border-radius: 18px;
     padding: 38px 36px;
     margin-bottom: 28px;
@@ -510,7 +522,7 @@ nav.scrolled {
 }
 
 .section:hover {
-    border-color: rgba(31, 31, 31, 0.1);
+    border-color: rgba(58, 58, 58, 0.1);
     box-shadow:
         0 1px 2px rgba(0, 0, 0, 0.03),
         0 6px 16px rgba(0, 0, 0, 0.05),
@@ -525,14 +537,14 @@ nav.scrolled {
 }
 
 .section h2 {
-    font-family: 'Archivo', 'Arial Black', sans-serif;
+    font-family: 'Montserrat', 'Archivo', 'Arial Black', sans-serif;
     font-style: italic;
     font-weight: 900;
     margin-bottom: 24px;
     padding-left: 18px;
-    color: #1f1f1f;
+    color: #3a3a3a;
     font-size: 1.7rem;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
     line-height: 1.15;
     text-transform: uppercase;
     position: relative;
@@ -595,8 +607,8 @@ nav.scrolled {
     color: #555555;
     font-size: 0.9rem;
     line-height: 1.65;
-    background: rgba(31, 31, 31, 0.025);
-    border-left: 2px solid rgba(31, 31, 31, 0.08);
+    background: rgba(58, 58, 58, 0.025);
+    border-left: 2px solid rgba(58, 58, 58, 0.08);
     border-radius: 8px;
     letter-spacing: 0.005em;
     display: block;
@@ -624,7 +636,7 @@ nav.scrolled {
 .section:not(.centered) > p {
     position: relative;
     overflow: hidden;
-    background-image: linear-gradient(rgba(31, 31, 31, 0.025), rgba(31, 31, 31, 0.025));
+    background-image: linear-gradient(rgba(58, 58, 58, 0.025), rgba(58, 58, 58, 0.025));
     background-repeat: no-repeat;
     background-position: left top;
     background-size: 0% 100%;
@@ -636,7 +648,7 @@ nav.scrolled {
 
 .section:not(.centered) > p.comment-visible {
     background-size: 100% 100%;
-    border-left-color: rgba(31, 31, 31, 0.08);
+    border-left-color: rgba(58, 58, 58, 0.08);
 }
 
 .section:not(.centered) > p::after {
@@ -656,7 +668,7 @@ nav.scrolled {
 @media (prefers-reduced-motion: reduce) {
     .section:not(.centered) > p {
         background-size: 100% 100%;
-        border-left-color: rgba(31, 31, 31, 0.08);
+        border-left-color: rgba(58, 58, 58, 0.08);
         transition: none;
     }
     .section:not(.centered) > p::after { display: none; }
@@ -696,7 +708,7 @@ footer {
     word-break: break-word;
     position: relative;
     overflow: hidden;
-    border-top: 1px solid rgba(31, 31, 31, 0.06);
+    border-top: 1px solid rgba(58, 58, 58, 0.06);
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.78rem;
     letter-spacing: 0.02em;
@@ -713,7 +725,7 @@ footer a {
 }
 
 footer a:hover {
-    color: #1f1f1f;
+    color: #3a3a3a;
     text-decoration: none;
     text-shadow: 0 0 10px rgba(255, 193, 7, 0.8);
 }
@@ -748,8 +760,8 @@ footer a:hover {
     display: inline-block;
     padding: 10px 22px;
     background: transparent;
-    color: #1f1f1f;
-    border: 1px solid rgba(31, 31, 31, 0.2);
+    color: #3a3a3a;
+    border: 1px solid rgba(58, 58, 58, 0.2);
     border-radius: 999px;
     text-decoration: none;
     font-size: 0.82rem;
@@ -762,7 +774,7 @@ footer a:hover {
 
 .btn:hover {
     background: #FFC107;
-    color: #1f1f1f;
+    color: #3a3a3a;
     border-color: #FFC107;
     box-shadow:
         0 0 0 3px rgba(255, 193, 7, 0.15),
@@ -790,7 +802,7 @@ footer a:hover {
     margin: 0;
     background: transparent;
     color: #6b6b6b;
-    border: 1px solid rgba(31, 31, 31, 0.15);
+    border: 1px solid rgba(58, 58, 58, 0.15);
     border-radius: 999px;
     text-decoration: none;
     font-size: 0.82rem;
@@ -811,14 +823,14 @@ footer a:hover {
 .category-menu a:nth-child(6) { animation-delay: 0.55s; }
 
 .category-menu a:hover {
-    color: #1f1f1f;
+    color: #3a3a3a;
     border-color: rgba(255, 193, 7, 0.6);
     background: rgba(255, 193, 7, 0.08);
 }
 
 .category-menu a.active {
     background: #FFC107;
-    color: #1f1f1f;
+    color: #3a3a3a;
     border-color: #FFC107;
     box-shadow:
         0 0 0 3px rgba(255, 193, 7, 0.15),
@@ -840,7 +852,7 @@ footer a:hover {
 
 .project-card {
     background: #ffffff;
-    border: 1px solid rgba(31, 31, 31, 0.08);
+    border: 1px solid rgba(58, 58, 58, 0.08);
     border-radius: 16px;
     box-shadow:
         0 1px 2px rgba(0, 0, 0, 0.03),
@@ -871,7 +883,7 @@ footer a:hover {
     object-fit: cover;
     display: block;
     background: #ececec;
-    border-bottom: 1px solid rgba(31, 31, 31, 0.05);
+    border-bottom: 1px solid rgba(58, 58, 58, 0.05);
 }
 
 .project-info {
@@ -882,11 +894,11 @@ footer a:hover {
 }
 
 .project-info h3 {
-    font-family: 'Archivo', 'Arial Black', sans-serif;
+    font-family: 'Montserrat', 'Archivo', 'Arial Black', sans-serif;
     font-style: italic;
     font-weight: 900;
     margin-bottom: 6px;
-    color: #1f1f1f;
+    color: #3a3a3a;
     font-size: 1.05rem;
     letter-spacing: -0.01em;
     line-height: 1.2;
@@ -930,7 +942,7 @@ footer a:hover {
     padding: 9px 20px;
     background: transparent;
     color: #6b6b6b;
-    border: 1px solid rgba(31, 31, 31, 0.15);
+    border: 1px solid rgba(58, 58, 58, 0.15);
     border-radius: 999px;
     font-size: 0.82rem;
     font-family: 'Inter', sans-serif;
@@ -951,14 +963,14 @@ footer a:hover {
 .shop-categories button:nth-child(6) { animation-delay: 0.55s; }
 
 .shop-categories button:hover {
-    color: #1f1f1f;
+    color: #3a3a3a;
     border-color: rgba(255, 193, 7, 0.6);
     background: rgba(255, 193, 7, 0.08);
 }
 
 .shop-categories button.active {
     background: #FFC107;
-    color: #1f1f1f;
+    color: #3a3a3a;
     border-color: #FFC107;
     box-shadow:
         0 0 0 3px rgba(255, 193, 7, 0.15),
@@ -980,7 +992,7 @@ footer a:hover {
 
 .product-card {
     background: #ffffff;
-    border: 1px solid rgba(31, 31, 31, 0.08);
+    border: 1px solid rgba(58, 58, 58, 0.08);
     border-radius: 16px;
     box-shadow:
         0 1px 2px rgba(0, 0, 0, 0.03),
@@ -1023,7 +1035,7 @@ footer a:hover {
     object-fit: cover;
     display: block;
     background: #ececec;
-    border-bottom: 1px solid rgba(31, 31, 31, 0.05);
+    border-bottom: 1px solid rgba(58, 58, 58, 0.05);
 }
 
 .product-card.hidden { display: none; }
@@ -1038,11 +1050,11 @@ footer a:hover {
 }
 
 .product-info h3 {
-    font-family: 'Archivo', 'Arial Black', sans-serif;
+    font-family: 'Montserrat', 'Archivo', 'Arial Black', sans-serif;
     font-style: italic;
     font-weight: 900;
     margin-bottom: 6px;
-    color: #1f1f1f;
+    color: #3a3a3a;
     font-size: 1.05rem;
     letter-spacing: -0.01em;
     line-height: 1.2;
@@ -1132,7 +1144,7 @@ footer a:hover {
     align-items: center;
     gap: 10px;
     background: transparent;
-    border: 1px solid rgba(31, 31, 31, 0.15);
+    border: 1px solid rgba(58, 58, 58, 0.15);
     padding: 11px 20px;
     border-radius: 999px;
     text-decoration: none;
@@ -1156,9 +1168,9 @@ footer a:hover {
 .social-link:hover .social-icon-img { filter: brightness(0) invert(1); }
 
 .social-link:hover {
-    background: rgba(31, 31, 31, 0.05);
-    color: #1f1f1f;
-    border-color: rgba(31, 31, 31, 0.35);
+    background: rgba(58, 58, 58, 0.05);
+    color: #3a3a3a;
+    border-color: rgba(58, 58, 58, 0.35);
     transform: translateY(-2px);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
 }
@@ -1180,7 +1192,7 @@ footer a:hover {
     font-family: 'JetBrains Mono', monospace;
     font-size: 1.1rem;
     font-weight: 600;
-    color: #1f1f1f;
+    color: #3a3a3a;
     text-decoration: none;
     word-break: break-all;
     padding: 8px 16px;
@@ -1199,7 +1211,7 @@ footer a:hover {
 }
 
 .email-link:hover {
-    color: #1f1f1f;
+    color: #3a3a3a;
     text-decoration: none;
     background: #FFC107;
     border-color: #FFC107;
@@ -1228,12 +1240,12 @@ footer a:hover {
     padding: 17px 40px;
     font-size: 0.95rem;
     font-weight: 900;
-    font-family: 'Archivo', 'Arial Black', sans-serif;
+    font-family: 'Montserrat', 'Archivo', 'Arial Black', sans-serif;
     font-style: italic;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     text-decoration: none;
-    color: #1f1f1f;
+    color: #3a3a3a;
     background: #FFC107;
     border: none;
     border-radius: 999px;
@@ -1294,9 +1306,9 @@ footer a:hover {
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: #1f1f1f;
+    background: #3a3a3a;
     box-shadow:
-        0 0 0 2px rgba(31, 31, 31, 0.25),
+        0 0 0 2px rgba(58, 58, 58, 0.25),
         inset 0 0 3px rgba(255, 255, 255, 0.4);
     animation: ledPulse 2s ease-in-out infinite;
     flex-shrink: 0;
@@ -1308,13 +1320,13 @@ footer a:hover {
     0%, 100% {
         opacity: 1;
         box-shadow:
-            0 0 0 2px rgba(31, 31, 31, 0.25),
+            0 0 0 2px rgba(58, 58, 58, 0.25),
             inset 0 0 3px rgba(255, 255, 255, 0.4);
     }
     50% {
         opacity: 0.65;
         box-shadow:
-            0 0 0 2px rgba(31, 31, 31, 0.45),
+            0 0 0 2px rgba(58, 58, 58, 0.45),
             inset 0 0 5px rgba(255, 255, 255, 0.85);
     }
 }
@@ -1551,8 +1563,8 @@ footer a:hover {
     align-items: center;
     gap: 15px;
     padding: 15px 22px;
-    background: rgba(31, 31, 31, 0.025);
-    border: 1px solid rgba(31, 31, 31, 0.06);
+    background: rgba(58, 58, 58, 0.025);
+    border: 1px solid rgba(58, 58, 58, 0.06);
     border-left: 3px solid #FFC107;
     border-radius: 12px;
     transition: background 0.25s, transform 0.25s, border-color 0.25s, box-shadow 0.25s;
@@ -1601,7 +1613,7 @@ footer a:hover {
 }
 
 .news-link:hover {
-    color: #1f1f1f;
+    color: #3a3a3a;
     text-decoration: none;
     text-shadow: 0 0 10px rgba(255, 193, 7, 0.85);
 }
@@ -1628,7 +1640,7 @@ footer a:hover {
 
 .article-card {
     background: #ffffff;
-    border: 1px solid rgba(31, 31, 31, 0.08);
+    border: 1px solid rgba(58, 58, 58, 0.08);
     border-radius: 16px;
     box-shadow:
         0 1px 2px rgba(0, 0, 0, 0.03),
@@ -1656,7 +1668,7 @@ footer a:hover {
     object-fit: cover;
     display: block;
     background: #ececec;
-    border-bottom: 1px solid rgba(31, 31, 31, 0.05);
+    border-bottom: 1px solid rgba(58, 58, 58, 0.05);
 }
 
 .article-info {
@@ -1696,11 +1708,11 @@ footer a:hover {
 }
 
 .article-info h3 {
-    font-family: 'Archivo', 'Arial Black', sans-serif;
+    font-family: 'Montserrat', 'Archivo', 'Arial Black', sans-serif;
     font-style: italic;
     font-weight: 900;
     margin-bottom: 10px;
-    color: #1f1f1f;
+    color: #3a3a3a;
     font-size: 1.15rem;
     line-height: 1.25;
     letter-spacing: -0.01em;
@@ -1819,4 +1831,328 @@ header p { position: relative; z-index: 1; }
     .product-card.appear {
         animation: cardAppearMobile 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
+}
+
+
+/* ============================================================
+   20. ТЁМНАЯ ТЕМА
+   ============================================================ */
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+    background: #181818;
+}
+
+html[data-theme="dark"] body {
+    color: #d8d8d8;
+    background: transparent;
+}
+
+/* --- Шапка --- */
+html[data-theme="dark"] header {
+    background:
+        radial-gradient(ellipse 80% 70% at 50% -20%, rgba(255, 193, 7, 0.12) 0%, transparent 70%),
+        linear-gradient(180deg, #1e1e1e 0%, #181818 100%);
+    color: #d8d8d8;
+    border-bottom-color: rgba(255, 255, 255, 0.05);
+}
+
+html[data-theme="dark"] .logo .l-frame { stroke: #d8d8d8; }
+html[data-theme="dark"] .logo .l-wings { fill: #d8d8d8; }
+html[data-theme="dark"] .logo .l-bar   { fill: #3a3a3a; }
+
+html[data-theme="dark"] header h1,
+html[data-theme="dark"] header h1 .part-it,
+html[data-theme="dark"] header h1 .part-mode {
+    color: #e8e8e8;
+}
+html[data-theme="dark"] header h1 .part-fly {
+    color: #FFC107;
+    text-shadow: 0 0 26px rgba(255, 193, 7, 0.45);
+}
+html[data-theme="dark"] header p { color: #808080; }
+
+html[data-theme="dark"] .grid-lines line {
+    stroke: rgba(216, 216, 216, 0.10);
+}
+
+/* --- Навигация --- */
+html[data-theme="dark"] nav {
+    background: rgba(24, 24, 24, 0.85);
+    border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+html[data-theme="dark"] nav a { color: #909090; }
+html[data-theme="dark"] nav a:hover { color: #e8e8e8; }
+html[data-theme="dark"] nav.scrolled {
+    background: rgba(24, 24, 24, 0.96);
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* --- Секции --- */
+html[data-theme="dark"] .section {
+    background: #222222;
+    border-color: rgba(255, 255, 255, 0.06);
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.35),
+        0 4px 12px rgba(0, 0, 0, 0.25),
+        0 12px 36px rgba(0, 0, 0, 0.3);
+}
+html[data-theme="dark"] .section:hover {
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.35),
+        0 6px 16px rgba(0, 0, 0, 0.3),
+        0 20px 48px rgba(0, 0, 0, 0.4);
+}
+html[data-theme="dark"] .section h2 { color: #e8e8e8; }
+
+html[data-theme="dark"] .section > p {
+    color: #b0b0b0;
+    background: rgba(255, 255, 255, 0.035);
+    border-left-color: rgba(255, 255, 255, 0.1);
+}
+html[data-theme="dark"] .section:not(.centered) > p {
+    background-image: linear-gradient(rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.035));
+}
+html[data-theme="dark"] .section:not(.centered) > p.comment-visible {
+    border-left-color: rgba(255, 255, 255, 0.1);
+}
+html[data-theme="dark"] .section:not(.centered) > p::after {
+    background: #222222;
+}
+html[data-theme="dark"] .section.centered > p { color: #b0b0b0; }
+
+/* --- Подвал --- */
+html[data-theme="dark"] footer {
+    background:
+        radial-gradient(ellipse 70% 70% at 50% 100%, rgba(255, 193, 7, 0.06) 0%, transparent 60%),
+        linear-gradient(180deg, #181818 0%, #141414 100%);
+    color: #808080;
+    border-top-color: rgba(255, 255, 255, 0.05);
+}
+html[data-theme="dark"] footer a { color: #FFC107; }
+html[data-theme="dark"] footer a:hover { color: #fff; }
+
+/* --- Кнопки --- */
+html[data-theme="dark"] .btn {
+    color: #d8d8d8;
+    border-color: rgba(255, 255, 255, 0.2);
+}
+html[data-theme="dark"] .btn:hover {
+    background: #FFC107;
+    color: #1a1a1a;
+    border-color: #FFC107;
+}
+
+/* --- Фильтры --- */
+html[data-theme="dark"] .category-menu a,
+html[data-theme="dark"] .shop-categories button {
+    color: #909090;
+    border-color: rgba(255, 255, 255, 0.15);
+    background: transparent;
+}
+html[data-theme="dark"] .category-menu a:hover,
+html[data-theme="dark"] .shop-categories button:hover {
+    color: #e8e8e8;
+    border-color: rgba(255, 193, 7, 0.6);
+    background: rgba(255, 193, 7, 0.1);
+}
+html[data-theme="dark"] .category-menu a.active,
+html[data-theme="dark"] .shop-categories button.active {
+    background: #FFC107;
+    color: #1a1a1a;
+    border-color: #FFC107;
+}
+
+/* --- Карточки проектов --- */
+html[data-theme="dark"] .project-card {
+    background: #222222;
+    border-color: rgba(255, 255, 255, 0.06);
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.35),
+        0 3px 10px rgba(0, 0, 0, 0.25);
+}
+html[data-theme="dark"] .project-card:hover {
+    border-color: rgba(255, 193, 7, 0.45);
+    box-shadow:
+        0 8px 18px rgba(0, 0, 0, 0.35),
+        0 20px 40px rgba(0, 0, 0, 0.4),
+        0 0 24px rgba(255, 193, 7, 0.22);
+}
+html[data-theme="dark"] .project-card img {
+    background: #2a2a2a;
+    border-bottom-color: rgba(255, 255, 255, 0.05);
+}
+html[data-theme="dark"] .project-info h3 { color: #e8e8e8; }
+html[data-theme="dark"] .project-info p  { color: #909090; }
+
+/* --- Карточки товаров --- */
+html[data-theme="dark"] .product-card {
+    background: #222222;
+    border-color: rgba(255, 255, 255, 0.06);
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.35),
+        0 3px 10px rgba(0, 0, 0, 0.25);
+}
+html[data-theme="dark"] .product-card:hover {
+    border-color: rgba(255, 193, 7, 0.45);
+}
+html[data-theme="dark"] .product-card img {
+    background: #2a2a2a;
+    border-bottom-color: rgba(255, 255, 255, 0.05);
+}
+html[data-theme="dark"] .product-info h3 { color: #e8e8e8; }
+html[data-theme="dark"] .product-info p  { color: #909090; }
+html[data-theme="dark"] .product-price    { color: #FFC107; }
+
+html[data-theme="dark"] .product-badge {
+    background: rgba(30, 30, 30, 0.92);
+    color: #d8d8d8;
+    border-color: rgba(255, 255, 255, 0.15);
+}
+html[data-theme="dark"] .product-badge.instock {
+    background: rgba(255, 193, 7, 0.16);
+    color: #FFC107;
+    border-color: rgba(255, 193, 7, 0.5);
+}
+html[data-theme="dark"] .product-badge.out {
+    background: rgba(255, 255, 255, 0.05);
+    color: #999;
+    border-color: rgba(255, 255, 255, 0.15);
+}
+html[data-theme="dark"] .product-badge.service {
+    background: rgba(255, 160, 0, 0.16);
+    color: #FFA000;
+    border-color: rgba(255, 160, 0, 0.5);
+}
+
+/* --- Соцсети --- */
+html[data-theme="dark"] .social-link {
+    color: #d8d8d8;
+    border-color: rgba(255, 255, 255, 0.15);
+    background: transparent;
+}
+html[data-theme="dark"] .social-link:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #fff;
+}
+html[data-theme="dark"] .social-link .social-icon-img {
+    filter: invert(1) brightness(1.8);
+}
+html[data-theme="dark"] .social-link:hover .social-icon-img {
+    filter: brightness(0) invert(1);
+}
+
+/* --- Email --- */
+html[data-theme="dark"] .email-link { color: #e8e8e8; }
+html[data-theme="dark"] .email-link:hover {
+    color: #1a1a1a;
+    background: #FFC107;
+}
+
+/* --- Донат --- */
+html[data-theme="dark"] .donate-button {
+    color: #1a1a1a;
+    background: #FFC107;
+}
+html[data-theme="dark"] .donate-button:hover { background: #FFD54F; }
+html[data-theme="dark"] .donate-button .donate-led {
+    background: #1a1a1a;
+    box-shadow:
+        0 0 0 2px rgba(26, 26, 26, 0.35),
+        inset 0 0 3px rgba(255, 255, 255, 0.25);
+}
+
+/* --- Новости / статьи --- */
+html[data-theme="dark"] .news-item {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.06);
+    border-left-color: #FFC107;
+}
+html[data-theme="dark"] .news-item:hover {
+    background: rgba(255, 193, 7, 0.06);
+    border-color: rgba(255, 193, 7, 0.35);
+}
+html[data-theme="dark"] .news-text  { color: #d8d8d8; }
+html[data-theme="dark"] .news-label { color: #FFC107; }
+html[data-theme="dark"] .news-date  { color: #707070; }
+html[data-theme="dark"] .news-link  { color: #FFC107; }
+html[data-theme="dark"] .news-link:hover { color: #fff; }
+
+html[data-theme="dark"] .article-card {
+    background: #222222;
+    border-color: rgba(255, 255, 255, 0.06);
+}
+html[data-theme="dark"] .article-card:hover {
+    border-color: rgba(255, 193, 7, 0.45);
+    box-shadow:
+        0 8px 18px rgba(0, 0, 0, 0.35),
+        0 20px 40px rgba(0, 0, 0, 0.4),
+        0 0 24px rgba(255, 193, 7, 0.22);
+}
+html[data-theme="dark"] .article-card img {
+    background: #2a2a2a;
+    border-bottom-color: rgba(255, 255, 255, 0.05);
+}
+html[data-theme="dark"] .article-info h3 { color: #e8e8e8; }
+html[data-theme="dark"] .article-info p  { color: #a0a0a0; }
+html[data-theme="dark"] .article-date    { color: #707070; }
+html[data-theme="dark"] .article-tag {
+    background: rgba(255, 193, 7, 0.15);
+    color: #FFC107;
+    border-color: rgba(255, 193, 7, 0.4);
+}
+
+/* --- Прочее --- */
+html[data-theme="dark"] ::selection {
+    background: rgba(255, 193, 7, 0.4);
+    color: #fff;
+}
+html[data-theme="dark"] .pcb-bg svg { opacity: 0.35; }
+html[data-theme="dark"] .pcb-bg circle.dot {
+    filter: drop-shadow(0 0 6px #FFC107)
+            drop-shadow(0 0 12px rgba(255, 193, 7, 0.9));
+}
+
+
+/* ============================================================
+   21. ПЛАВНЫЙ ПЕРЕХОД ТОЛЬКО В МОМЕНТ СМЕНЫ ТЕМЫ
+   ============================================================ */
+
+html.theme-transitioning,
+html.theme-transitioning body,
+html.theme-transitioning header,
+html.theme-transitioning nav,
+html.theme-transitioning footer,
+html.theme-transitioning .section,
+html.theme-transitioning .section > p,
+html.theme-transitioning .project-card,
+html.theme-transitioning .product-card,
+html.theme-transitioning .article-card,
+html.theme-transitioning .btn,
+html.theme-transitioning .category-menu a,
+html.theme-transitioning .shop-categories button,
+html.theme-transitioning .social-link,
+html.theme-transitioning .email-link,
+html.theme-transitioning .news-item,
+html.theme-transitioning .product-badge,
+html.theme-transitioning .article-tag,
+html.theme-transitioning .donate-button,
+html.theme-transitioning .grid-lines line,
+html.theme-transitioning header h1,
+html.theme-transitioning header h1 .part-it,
+html.theme-transitioning header h1 .part-mode,
+html.theme-transitioning .logo .l-frame,
+html.theme-transitioning .logo .l-wings,
+html.theme-transitioning .logo .l-bar {
+    transition:
+        background-color 0.35s ease,
+        background 0.35s ease,
+        color 0.35s ease,
+        border-color 0.35s ease,
+        box-shadow 0.35s ease,
+        fill 0.35s ease,
+        stroke 0.35s ease !important;
 }

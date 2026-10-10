@@ -1,14 +1,15 @@
 /* ============================================================
    ITFLYMODE — фон (PCB + точки) + сетка + scroll-анимации + sticky
+   + переключатель темы (клик по логотипу)
    ============================================================ */
 
 document.addEventListener('DOMContentLoaded', function () {
 
     /* ============================================================
-       0. АНИМИРОВАННАЯ СЕТКА — патчи (клетки всегда квадратные)
+       0. АНИМИРОВАННАЯ СЕТКА
        ============================================================ */
 
-    const GRID_STEP = 56; // размер клетки в px — одинаковый везде
+    const GRID_STEP = 56;
 
     function buildGrid(svgEl) {
         if (!svgEl) return;
@@ -78,7 +79,6 @@ document.addEventListener('DOMContentLoaded', function () {
             const maxRows = Math.floor(h / GRID_STEP);
             if (maxCols < 1 || maxRows < 1) return;
 
-            // Размер патча в клетках — уменьшается, если контейнер маленький
             const patchW = Math.max(1, Math.min(
                 3 + Math.floor(Math.random() * 3),
                 maxCols
@@ -96,11 +96,9 @@ document.addEventListener('DOMContentLoaded', function () {
             const x1 = (cx + patchW) * GRID_STEP;
             const y1 = (cy + patchH) * GRID_STEP;
 
-            // продолжение линий за границы — чтобы не было замкнутого квадрата
             const ext = GRID_STEP * 0.55;
             const baseDelay = Math.random() * 100;
 
-            // Вертикальные
             for (let i = 0; i <= patchW; i++) {
                 const item = getFreeLine();
                 if (!item) break;
@@ -119,7 +117,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 animateItem(item, 'v', x, oy, baseDelay + Math.random() * 200);
             }
 
-            // Горизонтальные
             for (let j = 0; j <= patchH; j++) {
                 const item = getFreeLine();
                 if (!item) break;
@@ -147,7 +144,6 @@ document.addEventListener('DOMContentLoaded', function () {
             tickTimeout = setTimeout(tick, 300);
         }
 
-        // ---- Установка/пересборка под реальный размер контейнера ----
         function setup() {
             clearTimers();
 
@@ -177,7 +173,6 @@ document.addEventListener('DOMContentLoaded', function () {
             startTick();
         }
 
-        // Задержка после ресайза, чтобы не дёргалось
         let resizeTimer = null;
         window.addEventListener('resize', function () {
             clearTimeout(resizeTimer);
@@ -376,3 +371,74 @@ document.addEventListener('DOMContentLoaded', function () {
         onScroll();
     }
 });
+
+
+/* ============================================================
+   ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ — клик по логотипу
+   ============================================================ */
+
+(function () {
+    const STORAGE_KEY = 'itflymode-theme';
+    const DARK = 'dark';
+    const LIGHT = 'light';
+    let transitionTimer = null;
+
+    function applyTheme(theme, animate) {
+        if (animate) {
+            document.documentElement.classList.add('theme-transitioning');
+            clearTimeout(transitionTimer);
+            transitionTimer = setTimeout(function () {
+                document.documentElement.classList.remove('theme-transitioning');
+            }, 420);
+        }
+
+        if (theme === DARK) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+            document.documentElement.removeAttribute('data-theme');
+        }
+    }
+
+    function getInitialTheme() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved === DARK || saved === LIGHT) return saved;
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            return DARK;
+        }
+        return LIGHT;
+    }
+
+    // Применяем сразу, чтобы не мигало
+    applyTheme(getInitialTheme(), false);
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const logo = document.querySelector('header .logo');
+        if (!logo) return;
+
+        logo.setAttribute('role', 'button');
+        logo.setAttribute('aria-label', 'Переключить тему');
+        logo.setAttribute('title', 'Переключить тему');
+
+        let current = document.documentElement.hasAttribute('data-theme') ? DARK : LIGHT;
+
+        logo.addEventListener('click', function () {
+            current = current === DARK ? LIGHT : DARK;
+            applyTheme(current, true);
+            localStorage.setItem(STORAGE_KEY, current);
+        });
+
+        // Реакция на системную тему, если пользователь не выбирал вручную
+        if (window.matchMedia) {
+            const mq = window.matchMedia('(prefers-color-scheme: dark)');
+            const handler = function (e) {
+                if (!localStorage.getItem(STORAGE_KEY)) {
+                    const next = e.matches ? DARK : LIGHT;
+                    applyTheme(next, true);
+                    current = next;
+                }
+            };
+            if (mq.addEventListener) mq.addEventListener('change', handler);
+            else if (mq.addListener) mq.addListener(handler);
+        }
+    });
+})();
