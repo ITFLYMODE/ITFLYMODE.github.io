@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#ffffff">
 
-    <title>ITFLYMODE — личные проекты самодельщика | Arduino, ESP32, STM32</title>
-    <meta name="description" content="ITFLYMODE — личные проекты самодельщика: Arduino, ESP32, STM32, готовые устройства, прошивки и статьи. Схемы, гайды и видео.">
-    <meta name="keywords" content="ITFLYMODE, самодельщик, Arduino, ESP32, STM32, DIY, схемы, прошивки, электроника">
+    <title>ITFLYMODE — личные проекты Full-stack Embedded-разработчика | Arduino, ESP32, STM32</title>
+    <meta name="description" content="ITFLYMODE — личные проекты Full-stack Embedded-разработчика: Arduino, ESP32, STM32, готовые устройства, прошивки и статьи. Схемы, гайды и видео.">
+    <meta name="keywords" content="ITFLYMODE, Full-stack Embedded-разработчик, Arduino, ESP32, STM32, Raspberry Pi, DIY, схемы, прошивки, электроника">
     <meta name="author" content="ITFLYMODE">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://itflymode.github.io/">
@@ -16,8 +16,8 @@
     <link rel="apple-touch-icon" href="images/logo.jpg">
 
     <meta property="og:type" content="website">
-    <meta property="og:title" content="ITFLYMODE — личные проекты самодельщика">
-    <meta property="og:description" content="Arduino, ESP32, STM32, готовые устройства, прошивки, статьи и видео.">
+    <meta property="og:title" content="ITFLYMODE — личные проекты Full-stack Embedded-разработчика">
+    <meta property="og:description" content="Arduino, ESP32, STM32, Raspberry Pi, готовые устройства, прошивки, статьи и видео.">
     <meta property="og:image" content="https://itflymode.github.io/images/logo.jpg">
     <meta property="og:url" content="https://itflymode.github.io/">
     <meta property="og:site_name" content="ITFLYMODE">
@@ -28,6 +28,7 @@
     <link rel="stylesheet" href="style.css">
     <script src="pcb.js" defer></script>
     <script src="typing.js" defer></script>
+    <script src="filter.js" defer></script>
 
     <script type="application/ld+json">
     {
@@ -36,8 +37,8 @@
       "name": "ITFLYMODE",
       "url": "https://itflymode.github.io/",
       "image": "https://itflymode.github.io/images/logo.jpg",
-      "jobTitle": "Самодельщик, разработчик электроники",
-      "knowsAbout": ["Arduino", "ESP32", "STM32", "DIY", "Электроника"],
+      "jobTitle": "Full-stack Embedded-разработчик",
+      "knowsAbout": ["Arduino", "ESP32", "STM32", "Raspberry Pi", "DIY", "Электроника"],
       "sameAs": [
         "https://t.me/ITFLYMODE",
         "https://www.youtube.com/@ITFLYMODE",
@@ -61,25 +62,16 @@
         <svg class="grid-lines" viewBox="0 0 1600 300" preserveAspectRatio="none" aria-hidden="true"></svg>
 
         <svg class="logo" viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg" aria-label="ITFLYMODE">
-            <path class="l-frame"
-                  d="M 425 55 L 55 55 L 55 455 L 455 455 L 455 85"
-                  fill="none"
-                  stroke="#3a3a3a"
-                  stroke-width="50"
-                  stroke-linecap="butt"
-                  stroke-linejoin="miter"/>
-
+            <path class="l-frame" d="M 425 55 L 55 55 L 55 455 L 455 455 L 455 85" fill="none" stroke="#3a3a3a" stroke-width="50" stroke-linecap="butt" stroke-linejoin="miter"/>
             <polygon class="l-wings" points="115,115 195,190 245,290 245,385 180,425" fill="#3a3a3a"/>
             <polygon class="l-wings" points="385,115 305,190 255,290 255,385 320,425" fill="#3a3a3a"/>
-
             <rect class="l-bar" x="175" y="445" width="150" height="12" fill="#e8e8e8"/>
-
             <rect class="l-square" x="430" y="30" width="50" height="50" fill="#FFC107"/>
         </svg>
 
-        <h1>
+        <div class="site-title">
             <span class="title-part part-it">IT</span><span class="title-part part-fly">FLY</span><span class="title-part part-mode">MODE</span>
-        </h1>
+        </div>
         <p>ЛИЧНЫЕ ПРОЕКТЫ</p>
     </header>
 
@@ -91,24 +83,24 @@
         <a href="contacts.html">Контакты</a>
     </nav>
 
-    <div class="container">
+    <main class="container">
 
         <div class="section">
-            <h2>Проекты</h2>
-            <p>Мои разработки на Arduino, ESP32 и STM32 — от идеи и схемы до готового устройства.</p>
+            <h1>Проекты</h1>
+            <p>Мои разработки на Arduino, ESP32, STM32 и Raspberry Pi — от идеи и схемы до готового устройства.</p>
 
             <div class="category-menu" id="projectCategories">
-                <a href="#" class="active" data-category="all">Все проекты</a>
+                <a href="#" class="active" data-category="all">Все</a>
                 <a href="#" data-category="arduino">Arduino</a>
                 <a href="#" data-category="esp">ESP</a>
                 <a href="#" data-category="stm32">STM32</a>
+                <a href="#" data-category="raspberrypi">Raspberry Pi</a>
                 <a href="#" data-category="other">Другие проекты</a>
             </div>
 
             <div class="projects-grid" id="projectsGrid">
-
                 <div class="project-card" data-category="arduino">
-                    <img src="https://picsum.photos/300/200?random=1" alt="Проект Arduino — кодовый замок ITFLYMODE">
+                    <img src="images/logo.jpg" alt="Проект Arduino — кодовый замок ITFLYMODE" loading="lazy">
                     <div class="project-info">
                         <h3>Кодовый замок</h3>
                         <p>Описание проекта на Arduino</p>
@@ -117,7 +109,7 @@
                 </div>
 
                 <div class="project-card" data-category="esp">
-                    <img src="https://picsum.photos/300/200?random=2" alt="Проект ESP от ITFLYMODE">
+                    <img src="images/logo.jpg" alt="Проект ESP от ITFLYMODE" loading="lazy">
                     <div class="project-info">
                         <h3>Проект</h3>
                         <p>Описание проекта на ESP</p>
@@ -126,7 +118,7 @@
                 </div>
 
                 <div class="project-card" data-category="stm32">
-                    <img src="https://picsum.photos/300/200?random=3" alt="Проект STM32 от ITFLYMODE">
+                    <img src="images/logo.jpg" alt="Проект STM32 от ITFLYMODE" loading="lazy">
                     <div class="project-info">
                         <h3>Проект</h3>
                         <p>Описание проекта на STM32</p>
@@ -134,15 +126,23 @@
                     </div>
                 </div>
 
+                <div class="project-card" data-category="raspberrypi">
+                    <img src="images/logo.jpg" alt="Проект Raspberry Pi от ITFLYMODE" loading="lazy">
+                    <div class="project-info">
+                        <h3>RPi Проект</h3>
+                        <p>Описание проекта на Raspberry Pi</p>
+                        <a href="#" class="btn">Подробнее</a>
+                    </div>
+                </div>
+
                 <div class="project-card" data-category="other">
-                    <img src="https://picsum.photos/300/200?random=4" alt="Другой проект ITFLYMODE">
+                    <img src="images/logo.jpg" alt="Другой проект ITFLYMODE" loading="lazy">
                     <div class="project-info">
                         <h3>Проект</h3>
                         <p>Описание другого типа проектов</p>
                         <a href="#" class="btn">Подробнее</a>
                     </div>
                 </div>
-
             </div>
         </div>
 
@@ -152,154 +152,12 @@
             <p>Следите за обновлениями!</p>
         </div>
 
-    </div>
+    </main>
 
     <footer>
         <svg class="grid-lines" viewBox="0 0 1600 150" preserveAspectRatio="none" aria-hidden="true"></svg>
-
         <p>© 2026 ITFLYMODE | Свяжитесь со мной: <a href="mailto:itflymode.contact@gmail.com">itflymode.contact@gmail.com</a></p>
     </footer>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const buttons = document.querySelectorAll('#projectCategories a');
-            const cards = document.querySelectorAll('#projectsGrid .project-card');
-
-            const isMobile = window.innerWidth <= 900;
-            const baseQueueDelay = isMobile ? 500 : 200;
-
-            const queue = [];
-            let processing = false;
-
-            function processQueue() {
-                if (queue.length === 0) {
-                    processing = false;
-                    return;
-                }
-                processing = true;
-
-                const card = queue.shift();
-                card.classList.remove('queued');
-                card.style.transform = '';
-                void card.offsetWidth;
-                card.classList.add('appear');
-
-                let delay = baseQueueDelay;
-                if (queue.length > 6) delay = 80;
-                else if (queue.length > 3) delay = isMobile ? 150 : 100;
-                else if (queue.length > 1) delay = isMobile ? 300 : 150;
-
-                setTimeout(processQueue, delay);
-            }
-
-            function enqueueCard(card) {
-                if (card.classList.contains('appear') || card.classList.contains('queued')) return;
-                card.classList.add('queued');
-                queue.push(card);
-                if (!processing) processQueue();
-            }
-
-            function showVisibleCardsImmediately() {
-                let anyShown = false;
-                cards.forEach(function (card) {
-                    const rect = card.getBoundingClientRect();
-                    const vh = window.innerHeight;
-
-                    if (rect.top < vh && rect.bottom > -100) {
-                        if (card.classList.contains('queued')) {
-                            card.classList.remove('queued');
-                            const idx = queue.indexOf(card);
-                            if (idx > -1) queue.splice(idx, 1);
-                            card.style.transform = '';
-                            void card.offsetWidth;
-                            card.classList.add('appear');
-                            anyShown = true;
-                        }
-                    }
-                });
-                return anyShown;
-            }
-
-            const cardObserver = new IntersectionObserver(function (entries) {
-                entries.forEach(function (entry) {
-                    if (entry.isIntersecting) {
-                        const card = entry.target;
-                        card.classList.remove('queued');
-                        enqueueCard(card);
-                        cardObserver.unobserve(card);
-                    }
-                });
-            }, {
-                threshold: 0.15,
-                rootMargin: '0px 0px -80px 0px'
-            });
-
-            let lastScrollY = window.scrollY;
-            let scrollCheckTimer = null;
-
-            window.addEventListener('scroll', function () {
-                const currentY = window.scrollY;
-                const delta = Math.abs(currentY - lastScrollY);
-                lastScrollY = currentY;
-
-                if (delta > 200) {
-                    showVisibleCardsImmediately();
-                }
-
-                clearTimeout(scrollCheckTimer);
-                scrollCheckTimer = setTimeout(function () {
-                    if (queue.length > 0) {
-                        showVisibleCardsImmediately();
-                    }
-                }, 250);
-            }, { passive: true });
-
-            function applyFilter(category) {
-                queue.length = 0;
-                processing = false;
-
-                cards.forEach(function (card) {
-                    card.classList.remove('appear');
-                    card.classList.remove('queued');
-                    card.style.animationDelay = '';
-                    card.style.transform = '';
-
-                    cardObserver.unobserve(card);
-
-                    if (category === 'all' || card.dataset.category === category) {
-                        card.classList.remove('hidden');
-
-                        const rect = card.getBoundingClientRect();
-                        const vh = window.innerHeight;
-                        const inViewport = rect.top < vh - 80 && rect.bottom > 0;
-
-                        if (inViewport) {
-                            enqueueCard(card);
-                        } else {
-                            card.classList.add('queued');
-                            cardObserver.observe(card);
-                        }
-                    } else {
-                        card.classList.add('hidden');
-                    }
-                });
-            }
-
-            applyFilter('all');
-
-            buttons.forEach(function (btn) {
-                btn.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    const category = btn.dataset.category;
-
-                    buttons.forEach(function (b) { b.classList.remove('active'); });
-                    btn.classList.add('active');
-
-                    applyFilter(category);
-                });
-            });
-        });
-    </script>
 
 </body>
 </html>

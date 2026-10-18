@@ -1,13 +1,24 @@
 /* ============================================================
    ITFLYMODE — ОБЩИЙ ФАЙЛ СТИЛЕЙ
-   Стиль: white / charcoal / yellow accent
-   Шрифт заголовков: Montserrat (кириллица + italic)
-   Шрифт шапки: Archivo Black Italic
-   Тема переключается кликом по логотипу
    ============================================================ */
 
 @import url('https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800;1,900&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800;1,900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap');
 
+/* ============================================================
+   CSS ПЕРЕМЕННЫЕ
+   ============================================================ */
+
+:root {
+    --card-bar-color: #FFC107;
+    --card-bg-color: rgba(58, 58, 58, 0.06); 
+    --card-text-color: #555555;
+}
+
+html[data-theme="dark"] {
+    --card-bar-color: #ffc800;
+    --card-bg-color: rgba(0, 0, 0, 0.08); 
+    --card-text-color: #2a2e33;
+}
 
 /* ============================================================
    01. СБРОС И БАЗОВЫЕ СТИЛИ
@@ -42,7 +53,6 @@ body {
     color: #3a3a3a;
 }
 
-
 /* ============================================================
    02. ШАПКА САЙТА
    ============================================================ */
@@ -58,7 +68,6 @@ header {
     overflow: hidden;
     border-bottom: 1px solid rgba(58, 58, 58, 0.06);
 }
-
 
 /* ============================================================
    АНИМИРОВАННАЯ СЕТКА
@@ -117,9 +126,8 @@ footer .grid-lines {
     opacity: 0;
 }
 
-
 /* ============================================================
-   ЛОГОТИП — кликабельный, переключает тему
+   ЛОГОТИП
    ============================================================ */
 
 .logo {
@@ -229,12 +237,11 @@ footer .grid-lines {
     }
 }
 
-
 /* ============================================================
-   НАЗВАНИЕ (шапка) — Archivo
+   НАЗВАНИЕ (шапка) — .site-title вместо h1
    ============================================================ */
 
-header h1 {
+header .site-title {
     font-family: 'Archivo', 'Arial Black', sans-serif;
     font-style: italic;
     font-size: 3.4rem;
@@ -250,35 +257,35 @@ header h1 {
     text-transform: uppercase;
 }
 
-header h1 .title-part {
+header .site-title .title-part {
     display: inline-block;
     will-change: transform, opacity, text-shadow;
 }
 
-header h1 .part-it { color: #3a3a3a; }
+header .site-title .part-it { color: #3a3a3a; }
 
-header h1 .part-fly {
+header .site-title .part-fly {
     color: #FFC107;
     text-shadow: 0 0 22px rgba(255, 193, 7, 0.28);
 }
 
-header h1 .part-mode { color: #3a3a3a; }
+header .site-title .part-mode { color: #3a3a3a; }
 
-body.home header h1 .title-part { opacity: 0; }
+body.home header .site-title .title-part { opacity: 0; }
 
-body.home header h1 .part-it {
+body.home header .site-title .part-it {
     animation: partLeft 1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
 }
 
-body.home header h1 .part-fly {
+body.home header .site-title .part-fly {
     animation: partTop 1s cubic-bezier(0.34, 1.56, 0.64, 1) 0.45s forwards;
 }
 
-body.home header h1 .part-mode {
+body.home header .site-title .part-mode {
     animation: partRight 1s cubic-bezier(0.22, 1, 0.36, 1) 0.7s forwards;
 }
 
-body.home header h1 {
+body.home header .site-title {
     animation: titleGlow 3.5s ease-in-out 1.9s infinite;
 }
 
@@ -302,16 +309,16 @@ body.home header h1 {
     50% { filter: drop-shadow(0 0 14px rgba(255, 193, 7, 0.35)); }
 }
 
-body:not(.home) header h1 .title-part {
+body:not(.home) header .site-title .title-part {
     opacity: 1;
     animation-duration: 6s;
     animation-iteration-count: infinite;
     animation-timing-function: ease-in-out;
 }
 
-body:not(.home) header h1 .part-it   { animation-name: glowCycleIT; }
-body:not(.home) header h1 .part-fly  { animation-name: glowCycleFLY; }
-body:not(.home) header h1 .part-mode { animation-name: glowCycleMODE; }
+body:not(.home) header .site-title .part-it   { animation-name: glowCycleIT; }
+body:not(.home) header .site-title .part-fly  { animation-name: glowCycleFLY; }
+body:not(.home) header .site-title .part-mode { animation-name: glowCycleMODE; }
 
 @keyframes glowCycleIT {
     0%       { filter: drop-shadow(0 0 0 transparent); }
@@ -420,7 +427,6 @@ body:not(.home) header p {
     50% { text-shadow: 0 0 8px rgba(255, 193, 7, 0.45); }
 }
 
-
 /* ============================================================
    03. НАВИГАЦИЯ
    ============================================================ */
@@ -478,15 +484,15 @@ nav.scrolled {
     box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
 }
 
-
 /* ============================================================
    04. КОНТЕЙНЕР И СЕКЦИИ
    ============================================================ */
 
-.container {
+main.container {
     max-width: 1100px;
     margin: 36px auto;
     padding: 0 20px;
+    display: block;
 }
 
 .section {
@@ -536,6 +542,7 @@ nav.scrolled {
     .section { opacity: 1; transform: none; transition: none; }
 }
 
+.section h1,
 .section h2 {
     font-family: 'Montserrat', 'Archivo', 'Arial Black', sans-serif;
     font-style: italic;
@@ -554,6 +561,7 @@ nav.scrolled {
     z-index: 1;
 }
 
+.section.visible h1,
 .section.visible h2 {
     animation: headingAppear 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
 }
@@ -564,9 +572,11 @@ nav.scrolled {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .section h1,
     .section h2 { opacity: 1; transform: none; animation: none; }
 }
 
+.section h1::before,
 .section h2::before {
     content: '';
     position: absolute;
@@ -583,6 +593,7 @@ nav.scrolled {
     will-change: opacity, transform;
 }
 
+.section.visible h1::before,
 .section.visible h2::before {
     animation: barGrowThenFlash 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
@@ -596,6 +607,7 @@ nav.scrolled {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .section h1::before,
     .section h2::before { opacity: 1; transform: scaleY(1); animation: none; }
 }
 
@@ -689,9 +701,10 @@ nav.scrolled {
 .section.centered > p::before { content: none; }
 .section.centered > p::after { display: none; }
 
+.section.centered h1,
 .section.centered h2 { padding-left: 0; display: inline-block; }
+.section.centered h1::before,
 .section.centered h2::before { display: none; }
-
 
 /* ============================================================
    05. ПОДВАЛ
@@ -730,7 +743,6 @@ footer a:hover {
     text-shadow: 0 0 10px rgba(255, 193, 7, 0.8);
 }
 
-
 /* ============================================================
    06. АНИМАЦИИ
    ============================================================ */
@@ -751,6 +763,10 @@ footer a:hover {
     100% { opacity: 1; transform: translateX(0); }
 }
 
+@keyframes growCardBar {
+    0% { transform: scaleY(0); }
+    100% { transform: scaleY(1); }
+}
 
 /* ============================================================
    07. КОМПОНЕНТЫ
@@ -782,12 +798,12 @@ footer a:hover {
     transform: translateY(-1.5px);
 }
 
-
 /* ============================================================
-   08. ПРОЕКТЫ
+   08. ПРОЕКТЫ И ТОВАРЫ (Фильтры и карточки)
    ============================================================ */
 
-.category-menu {
+.category-menu,
+.shop-categories {
     margin-bottom: 26px;
     text-align: center;
     display: flex;
@@ -796,192 +812,72 @@ footer a:hover {
     gap: 8px;
 }
 
-.category-menu a {
+.shop-categories {
+    margin: 26px 0 28px;
+}
+
+.category-menu a,
+.shop-categories button {
     display: inline-block;
     padding: 9px 20px;
     margin: 0;
-    background: transparent;
+    background: #ffffff;
     color: #6b6b6b;
-    border: 1px solid rgba(58, 58, 58, 0.15);
+    border: 1px solid rgba(58, 58, 58, 0.1);
     border-radius: 999px;
     text-decoration: none;
     font-size: 0.82rem;
     font-weight: 500;
     font-family: 'Inter', sans-serif;
     letter-spacing: 0.02em;
-    transition: background 0.25s, color 0.25s, border-color 0.25s, box-shadow 0.25s;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
+    transition: background 0.25s, color 0.25s, border-color 0.25s, box-shadow 0.25s, transform 0.25s;
     opacity: 0;
     transform: translateX(-60px);
     animation: btnSlideOut 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.category-menu a:nth-child(1) { animation-delay: 0.05s; }
-.category-menu a:nth-child(2) { animation-delay: 0.15s; }
-.category-menu a:nth-child(3) { animation-delay: 0.25s; }
-.category-menu a:nth-child(4) { animation-delay: 0.35s; }
-.category-menu a:nth-child(5) { animation-delay: 0.45s; }
-.category-menu a:nth-child(6) { animation-delay: 0.55s; }
-
-.category-menu a:hover {
-    color: #3a3a3a;
-    border-color: rgba(255, 193, 7, 0.6);
-    background: rgba(255, 193, 7, 0.08);
-}
-
-.category-menu a.active {
-    background: #FFC107;
-    color: #3a3a3a;
-    border-color: #FFC107;
-    box-shadow:
-        0 0 0 3px rgba(255, 193, 7, 0.15),
-        0 4px 14px rgba(255, 193, 7, 0.35);
-    font-weight: 600;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .category-menu a { opacity: 1; transform: none; animation: none; }
-}
-
-.projects-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 220px));
-    gap: 28px;
-    margin-top: 30px;
-    justify-content: center;
-}
-
-.project-card {
-    background: #ffffff;
-    border: 1px solid rgba(58, 58, 58, 0.08);
-    border-radius: 16px;
-    box-shadow:
-        0 1px 2px rgba(0, 0, 0, 0.03),
-        0 3px 10px rgba(0, 0, 0, 0.05);
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-                box-shadow 0.35s ease,
-                border-color 0.35s ease;
-    position: relative;
-}
-
-.project-card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(255, 193, 7, 0.4);
-    box-shadow:
-        0 2px 4px rgba(0, 0, 0, 0.04),
-        0 8px 18px rgba(0, 0, 0, 0.08),
-        0 20px 40px rgba(0, 0, 0, 0.1),
-        0 0 24px rgba(255, 193, 7, 0.18);
-}
-
-.project-card img {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-    display: block;
-    background: #ececec;
-    border-bottom: 1px solid rgba(58, 58, 58, 0.05);
-}
-
-.project-info {
-    padding: 14px 16px 18px;
-    display: flex;
-    flex-direction: column;
-    flex-grow: 1;
-}
-
-.project-info h3 {
-    font-family: 'Montserrat', 'Archivo', 'Arial Black', sans-serif;
-    font-style: italic;
-    font-weight: 900;
-    margin-bottom: 6px;
-    color: #3a3a3a;
-    font-size: 1.05rem;
-    letter-spacing: -0.01em;
-    line-height: 1.2;
-    text-transform: uppercase;
-}
-
-.project-info p {
-    font-size: 0.78rem;
-    margin-bottom: 12px;
-    flex-grow: 1;
-    color: #8a8a8a;
-    line-height: 1.45;
-}
-
-.project-card .btn {
-    text-align: center;
-    display: block;
-    padding: 9px 12px;
-    border-radius: 999px;
-    font-size: 0.76rem;
-}
-
-.project-card.hidden { display: none; }
-.project-card.queued { opacity: 0; }
-.project-card.appear { animation: cardAppear 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
-
-
-/* ============================================================
-   09. ТОВАРЫ
-   ============================================================ */
-
-.shop-categories {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    justify-content: center;
-    margin: 26px 0 28px;
-}
-
-.shop-categories button {
-    padding: 9px 20px;
-    background: transparent;
-    color: #6b6b6b;
-    border: 1px solid rgba(58, 58, 58, 0.15);
-    border-radius: 999px;
-    font-size: 0.82rem;
-    font-family: 'Inter', sans-serif;
-    font-weight: 500;
-    letter-spacing: 0.02em;
     cursor: pointer;
-    transition: background 0.25s, color 0.25s, border-color 0.25s, box-shadow 0.25s;
-    opacity: 0;
-    transform: translateX(-60px);
-    animation: btnSlideOut 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+.category-menu a:nth-child(1),
 .shop-categories button:nth-child(1) { animation-delay: 0.05s; }
+.category-menu a:nth-child(2),
 .shop-categories button:nth-child(2) { animation-delay: 0.15s; }
+.category-menu a:nth-child(3),
 .shop-categories button:nth-child(3) { animation-delay: 0.25s; }
+.category-menu a:nth-child(4),
 .shop-categories button:nth-child(4) { animation-delay: 0.35s; }
+.category-menu a:nth-child(5),
 .shop-categories button:nth-child(5) { animation-delay: 0.45s; }
+.category-menu a:nth-child(6),
 .shop-categories button:nth-child(6) { animation-delay: 0.55s; }
 
+.category-menu a:hover,
 .shop-categories button:hover {
     color: #3a3a3a;
     border-color: rgba(255, 193, 7, 0.6);
-    background: rgba(255, 193, 7, 0.08);
+    background: #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(255, 193, 7, 0.15);
+    transform: translateY(-1px);
 }
 
+.category-menu a.active,
 .shop-categories button.active {
     background: #FFC107;
     color: #3a3a3a;
     border-color: #FFC107;
     box-shadow:
         0 0 0 3px rgba(255, 193, 7, 0.15),
+        0 2px 5px rgba(0, 0, 0, 0.12),
         0 4px 14px rgba(255, 193, 7, 0.35);
     font-weight: 600;
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .category-menu a,
     .shop-categories button { opacity: 1; transform: none; animation: none; }
 }
 
+.projects-grid,
 .products-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(180px, 220px));
@@ -990,6 +886,7 @@ footer a:hover {
     justify-content: center;
 }
 
+.project-card,
 .product-card {
     background: #ffffff;
     border: 1px solid rgba(58, 58, 58, 0.08);
@@ -1000,12 +897,13 @@ footer a:hover {
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    position: relative;
     transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
                 box-shadow 0.35s ease,
                 border-color 0.35s ease;
+    position: relative;
 }
 
+.project-card:hover,
 .product-card:hover {
     transform: translateY(-4px);
     border-color: rgba(255, 193, 7, 0.4);
@@ -1016,18 +914,11 @@ footer a:hover {
         0 0 24px rgba(255, 193, 7, 0.18);
 }
 
-.product-card:has(.product-badge.instock):hover {
-    border-color: rgba(255, 193, 7, 0.5);
-}
+.product-card:has(.product-badge.instock):hover { border-color: rgba(255, 193, 7, 0.5); }
+.product-card:has(.product-badge.out):hover { border-color: rgba(138, 138, 138, 0.4); }
+.product-card:has(.product-badge.service):hover { border-color: rgba(255, 160, 0, 0.5); }
 
-.product-card:has(.product-badge.out):hover {
-    border-color: rgba(138, 138, 138, 0.4);
-}
-
-.product-card:has(.product-badge.service):hover {
-    border-color: rgba(255, 160, 0, 0.5);
-}
-
+.project-card img,
 .product-card img {
     width: 100%;
     height: auto;
@@ -1038,10 +929,14 @@ footer a:hover {
     border-bottom: 1px solid rgba(58, 58, 58, 0.05);
 }
 
+.project-card.hidden,
 .product-card.hidden { display: none; }
+.project-card.queued,
 .product-card.queued { opacity: 0; }
+.project-card.appear,
 .product-card.appear { animation: cardAppear 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
+.project-info,
 .product-info {
     padding: 14px 16px 18px;
     display: flex;
@@ -1049,6 +944,7 @@ footer a:hover {
     flex-grow: 1;
 }
 
+.project-info h3,
 .product-info h3 {
     font-family: 'Montserrat', 'Archivo', 'Arial Black', sans-serif;
     font-style: italic;
@@ -1059,14 +955,74 @@ footer a:hover {
     letter-spacing: -0.01em;
     line-height: 1.2;
     text-transform: uppercase;
+    height: 2.4em; 
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
+.project-info p,
 .product-info p {
     font-size: 0.78rem;
     margin-bottom: 12px;
-    flex-grow: 1;
-    color: #8a8a8a;
+    color: transparent; 
     line-height: 1.45;
+    height: 7.4em; 
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    padding: 8px 12px;
+    margin-left: 0;
+    box-sizing: border-box;
+    position: relative;
+    background-image: linear-gradient(var(--card-bg-color), var(--card-bg-color));
+    background-repeat: no-repeat;
+    background-position: left top;
+    background-size: 0% 100%;
+    transition: 
+        background-size 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+        color 0.4s ease-out;
+}
+
+.project-info p::before,
+.product-info p::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 3px;
+    background-color: var(--card-bar-color);
+    border-radius: 4px;
+    transform: scaleY(0);
+    transform-origin: top center; 
+    z-index: 2;
+}
+
+.project-card .btn,
+.product-card .btn {
+    text-align: center;
+    display: block;
+    padding: 9px 12px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    margin-top: auto;
+}
+
+.project-card.appear .project-info p,
+.product-card.appear .product-info p {
+    color: var(--card-text-color);
+    background-size: 100% 100%;
+    transition: 
+        background-size 0.6s cubic-bezier(0.22, 1, 0.36, 1) 1.1s,
+        color 0.4s ease-out 1.5s;
+}
+
+.project-card.appear .project-info p::before,
+.product-card.appear .product-info p::before {
+    animation: growCardBar 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.8s forwards;
 }
 
 .product-price {
@@ -1076,14 +1032,6 @@ footer a:hover {
     color: #b8860b;
     margin-bottom: 12px;
     letter-spacing: -0.01em;
-}
-
-.product-card .btn {
-    text-align: center;
-    display: block;
-    padding: 9px 12px;
-    border-radius: 999px;
-    font-size: 0.76rem;
 }
 
 .product-badge {
@@ -1125,7 +1073,6 @@ footer a:hover {
     color: #b36b00;
     border-color: rgba(255, 160, 0, 0.5);
 }
-
 
 /* ============================================================
    10. КОНТАКТЫ
@@ -1222,7 +1169,6 @@ footer a:hover {
 }
 
 .email-link:active { transform: translateY(0); }
-
 
 /* ============================================================
    11. КНОПКА ДОНАТА
@@ -1334,24 +1280,18 @@ footer a:hover {
 .donate-button:hover .donate-led { animation-duration: 1.1s; }
 .donate-button span { position: relative; z-index: 2; }
 
-
 /* ============================================================
    12. УТИЛИТЫ
    ============================================================ */
 
 .centered { text-align: center; }
 
-
 /* ============================================================
    13-15. АДАПТИВНОСТЬ
    ============================================================ */
 
 @media (max-width: 900px) {
-    .products-grid {
-        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-        gap: 18px;
-    }
-
+    .products-grid,
     .projects-grid {
         grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
         gap: 18px;
@@ -1361,7 +1301,7 @@ footer a:hover {
 @media (max-width: 600px) {
     header { padding: 34px 14px 30px; }
 
-    header h1 {
+    header .site-title {
         font-size: 2.1rem;
         letter-spacing: -0.02em;
     }
@@ -1391,7 +1331,7 @@ footer a:hover {
         font-size: 0.7rem;
     }
 
-    .container {
+    main.container {
         padding: 0 14px;
         margin: 22px auto;
     }
@@ -1402,6 +1342,7 @@ footer a:hover {
         border-radius: 16px;
     }
 
+    .section h1,
     .section h2 {
         font-size: 1.35rem;
         padding-left: 16px;
@@ -1422,21 +1363,42 @@ footer a:hover {
         padding: 28px 14px;
     }
 
+    .category-menu,
     .shop-categories { gap: 6px; margin: 18px 0 20px; }
+    
+    .category-menu a,
     .shop-categories button { padding: 8px 14px; font-size: 0.78rem; }
 
-    .products-grid {
+    .products-grid,
+    .projects-grid {
         grid-template-columns: repeat(2, 1fr);
         gap: 12px;
         margin-top: 22px;
     }
 
-    .product-info { padding: 12px 12px 14px; }
-    .product-info h3 { font-size: 0.9rem; margin-bottom: 4px; }
-    .product-info p { font-size: 0.72rem; margin-bottom: 8px; line-height: 1.35; }
+    .product-info,
+    .project-info { padding: 12px 12px 14px; }
+    
+    .product-info h3,
+    .project-info h3 { 
+        font-size: 0.9rem; 
+        margin-bottom: 4px; 
+        height: 2.4em; 
+    }
+    
+    .product-info p,
+    .project-info p { 
+        font-size: 0.72rem; 
+        margin-bottom: 8px; 
+        line-height: 1.35; 
+        height: 7em; 
+        padding: 6px 8px;
+    }
+    
     .product-price { font-size: 0.95rem; margin-bottom: 8px; }
 
-    .product-card .btn { padding: 8px 10px; font-size: 0.72rem; }
+    .product-card .btn,
+    .project-card .btn { padding: 8px 10px; font-size: 0.72rem; }
 
     .product-badge {
         font-size: 0.55rem;
@@ -1444,19 +1406,6 @@ footer a:hover {
         top: 8px;
         right: 8px;
     }
-
-    .category-menu a { padding: 8px 14px; font-size: 0.78rem; }
-
-    .projects-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
-        margin-top: 22px;
-    }
-
-    .project-info { padding: 12px 12px 14px; }
-    .project-info h3 { font-size: 0.9rem; margin-bottom: 4px; line-height: 1.25; }
-    .project-info p { font-size: 0.72rem; margin-bottom: 8px; line-height: 1.35; }
-    .project-card .btn { padding: 8px 10px; font-size: 0.72rem; }
 
     .social-links { gap: 8px; }
     .social-link { padding: 9px 16px; font-size: 0.8rem; }
@@ -1484,7 +1433,7 @@ footer a:hover {
 }
 
 @media (max-width: 400px) {
-    header h1 { font-size: 1.75rem; letter-spacing: -0.02em; }
+    header .site-title { font-size: 1.75rem; letter-spacing: -0.02em; }
 
     header p {
         font-size: 0.62rem;
@@ -1508,6 +1457,7 @@ footer a:hover {
     }
 
     .section { padding: 22px 18px; }
+    .section h1,
     .section h2 { font-size: 1.2rem; letter-spacing: -0.01em; }
 
     .section > p {
@@ -1524,8 +1474,11 @@ footer a:hover {
     .product-info h3,
     .project-info h3 { font-size: 0.82rem; }
 
+    .product-info h3,
+    .project-info h3 { height: 2.4em; }
+
     .product-info p,
-    .project-info p { font-size: 0.68rem; }
+    .project-info p { font-size: 0.68rem; height: 6.8em; padding: 6px 8px; }
 
     .product-price { font-size: 0.88rem; }
 
@@ -1534,6 +1487,7 @@ footer a:hover {
         font-size: 0.74rem;
     }
 
+    .category-menu a,
     .shop-categories button {
         padding: 7px 12px;
         font-size: 0.72rem;
@@ -1545,7 +1499,6 @@ footer a:hover {
         letter-spacing: 0.03em;
     }
 }
-
 
 /* ============================================================
    16. СТАТЬИ
@@ -1740,7 +1693,6 @@ footer a:hover {
     .article-card img { height: 160px; }
 }
 
-
 /* ============================================================
    17. ФОН PCB
    ============================================================ */
@@ -1772,7 +1724,6 @@ footer a:hover {
             drop-shadow(0 0 10px rgba(255, 193, 7, 0.85));
 }
 
-
 /* ============================================================
    18. ДЕКОР
    ============================================================ */
@@ -1795,7 +1746,7 @@ footer a:hover {
 .header-fx-right { right: 4%; transform: translateY(-50%) scaleX(-1); }
 
 header .logo,
-header h1,
+header .site-title,
 header p { position: relative; z-index: 1; }
 
 .nav-fx {
@@ -1813,7 +1764,6 @@ header p { position: relative; z-index: 1; }
 
 .nav-fx-left  { left: 0; }
 .nav-fx-right { right: 0; transform: translateY(-50%) scaleX(-1); }
-
 
 /* ============================================================
    19. МОБИЛЬНЫЕ: карточки скрыты до появления
@@ -1833,289 +1783,243 @@ header p { position: relative; z-index: 1; }
     }
 }
 
-
 /* ============================================================
-   20. ТЁМНАЯ ТЕМА
+   20. ТЕМА "NOCORD INDUSTRIAL"
    ============================================================ */
 
 html[data-theme="dark"] {
-    color-scheme: dark;
-    background: #181818;
+    color-scheme: dark; 
+    background: #353a40;
 }
 
 html[data-theme="dark"] body {
-    color: #d8d8d8;
+    color: #e0e0e0; 
     background: transparent;
 }
 
-/* --- Шапка --- */
 html[data-theme="dark"] header {
     background:
-        radial-gradient(ellipse 80% 70% at 50% -20%, rgba(255, 193, 7, 0.12) 0%, transparent 70%),
-        linear-gradient(180deg, #1e1e1e 0%, #181818 100%);
-    color: #d8d8d8;
-    border-bottom-color: rgba(255, 255, 255, 0.05);
+        radial-gradient(ellipse 80% 70% at 50% -20%, rgba(255, 200, 0, 0.15) 0%, transparent 70%),
+        linear-gradient(180deg, #2a2e33 0%, #353a40 100%);
+    color: #ffffff;
+    border-bottom-color: rgba(0, 0, 0, 0.5);
 }
 
-html[data-theme="dark"] .logo .l-frame { stroke: #d8d8d8; }
-html[data-theme="dark"] .logo .l-wings { fill: #d8d8d8; }
-html[data-theme="dark"] .logo .l-bar   { fill: #3a3a3a; }
+html[data-theme="dark"] .logo .l-frame { stroke: #ffffff; } 
+html[data-theme="dark"] .logo .l-wings { fill: #ffffff; }
+html[data-theme="dark"] .logo .l-bar   { fill: #353a40; } 
 
-html[data-theme="dark"] header h1,
-html[data-theme="dark"] header h1 .part-it,
-html[data-theme="dark"] header h1 .part-mode {
-    color: #e8e8e8;
+html[data-theme="dark"] header .site-title,
+html[data-theme="dark"] header .site-title .part-it,
+html[data-theme="dark"] header .site-title .part-mode {
+    color: #ffffff;
 }
-html[data-theme="dark"] header h1 .part-fly {
-    color: #FFC107;
-    text-shadow: 0 0 26px rgba(255, 193, 7, 0.45);
+html[data-theme="dark"] header .site-title .part-fly {
+    color: #ffc800;
+    text-shadow: 0 0 24px rgba(255, 200, 0, 0.6);
 }
-html[data-theme="dark"] header p { color: #808080; }
+html[data-theme="dark"] header p { color: #a0aab2; }
 
 html[data-theme="dark"] .grid-lines line {
-    stroke: rgba(216, 216, 216, 0.10);
+    stroke: rgba(255, 255, 255, 0.05);
 }
 
-/* --- Навигация --- */
 html[data-theme="dark"] nav {
-    background: rgba(24, 24, 24, 0.85);
-    border-bottom-color: rgba(255, 255, 255, 0.06);
+    background: rgba(42, 46, 51, 0.95);
+    border-bottom-color: rgba(0, 0, 0, 0.4);
 }
-html[data-theme="dark"] nav a { color: #909090; }
-html[data-theme="dark"] nav a:hover { color: #e8e8e8; }
+html[data-theme="dark"] nav a { color: #a0aab2; }
+html[data-theme="dark"] nav a:hover { color: #ffc800; }
 html[data-theme="dark"] nav.scrolled {
-    background: rgba(24, 24, 24, 0.96);
-    border-bottom-color: rgba(255, 255, 255, 0.08);
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    background: rgba(42, 46, 51, 0.98);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
 }
 
-/* --- Секции --- */
-html[data-theme="dark"] .section {
-    background: #222222;
-    border-color: rgba(255, 255, 255, 0.06);
+html[data-theme="dark"] .section,
+html[data-theme="dark"] .project-card,
+html[data-theme="dark"] .product-card,
+html[data-theme="dark"] .article-card {
+    background: #d4bfa9; 
+    border-color: rgba(0, 0, 0, 0.15);
     box-shadow:
-        0 1px 2px rgba(0, 0, 0, 0.35),
-        0 4px 12px rgba(0, 0, 0, 0.25),
-        0 12px 36px rgba(0, 0, 0, 0.3);
+        0 4px 6px rgba(0, 0, 0, 0.1),
+        0 10px 30px rgba(0, 0, 0, 0.25); 
 }
-html[data-theme="dark"] .section:hover {
-    border-color: rgba(255, 255, 255, 0.1);
-    box-shadow:
-        0 1px 2px rgba(0, 0, 0, 0.35),
-        0 6px 16px rgba(0, 0, 0, 0.3),
-        0 20px 48px rgba(0, 0, 0, 0.4);
-}
-html[data-theme="dark"] .section h2 { color: #e8e8e8; }
 
-html[data-theme="dark"] .section > p {
-    color: #b0b0b0;
-    background: rgba(255, 255, 255, 0.035);
-    border-left-color: rgba(255, 255, 255, 0.1);
+html[data-theme="dark"] .section:hover,
+html[data-theme="dark"] .project-card:hover,
+html[data-theme="dark"] .product-card:hover,
+html[data-theme="dark"] .article-card:hover {
+    border-color: #ffc800; 
+    box-shadow:
+        0 8px 16px rgba(0, 0, 0, 0.2),
+        0 20px 40px rgba(0, 0, 0, 0.3),
+        0 0 20px rgba(255, 200, 0, 0.2);
 }
+
+html[data-theme="dark"] .section h1,
+html[data-theme="dark"] .section h2,
+html[data-theme="dark"] .project-info h3,
+html[data-theme="dark"] .product-info h3,
+html[data-theme="dark"] .article-info h3 {
+    color: #2a2e33; 
+}
+
+html[data-theme="dark"] .section > p,
+html[data-theme="dark"] .article-info p {
+    color: #3c434b; 
+    background: rgba(0, 0, 0, 0.05); 
+    border-left: 2px solid rgba(0, 0, 0, 0.1);
+    padding: 13px 18px;
+    margin-left: 18px;
+}
+
+html[data-theme="dark"] .section > p::before {
+    background: #ffc800;
+    box-shadow: 0 0 6px rgba(255, 200, 0, 0.7);
+}
+
 html[data-theme="dark"] .section:not(.centered) > p {
-    background-image: linear-gradient(rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.035));
-}
-html[data-theme="dark"] .section:not(.centered) > p.comment-visible {
-    border-left-color: rgba(255, 255, 255, 0.1);
+    background-image: linear-gradient(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.05));
 }
 html[data-theme="dark"] .section:not(.centered) > p::after {
-    background: #222222;
-}
-html[data-theme="dark"] .section.centered > p { color: #b0b0b0; }
-
-/* --- Подвал --- */
-html[data-theme="dark"] footer {
-    background:
-        radial-gradient(ellipse 70% 70% at 50% 100%, rgba(255, 193, 7, 0.06) 0%, transparent 60%),
-        linear-gradient(180deg, #181818 0%, #141414 100%);
-    color: #808080;
-    border-top-color: rgba(255, 255, 255, 0.05);
-}
-html[data-theme="dark"] footer a { color: #FFC107; }
-html[data-theme="dark"] footer a:hover { color: #fff; }
-
-/* --- Кнопки --- */
-html[data-theme="dark"] .btn {
-    color: #d8d8d8;
-    border-color: rgba(255, 255, 255, 0.2);
-}
-html[data-theme="dark"] .btn:hover {
-    background: #FFC107;
-    color: #1a1a1a;
-    border-color: #FFC107;
+    background: #d4bfa9; 
 }
 
-/* --- Фильтры --- */
+html[data-theme="dark"] .section.centered > p {
+    color: #3c434b;
+    background: transparent !important;
+    border-left: none !important;
+    padding: 0 !important;
+    margin-left: 0 !important;
+}
+html[data-theme="dark"] .section.centered > p::before,
+html[data-theme="dark"] .section.centered > p::after {
+    display: none !important;
+}
+
+html[data-theme="dark"] .btn,
 html[data-theme="dark"] .category-menu a,
 html[data-theme="dark"] .shop-categories button {
-    color: #909090;
-    border-color: rgba(255, 255, 255, 0.15);
-    background: transparent;
+    color: #2a2e33;
+    border-color: rgba(42, 46, 51, 0.3);
+    background: rgba(255, 255, 255, 0.15); 
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12); 
+    transition: all 0.25s ease;
 }
+
+html[data-theme="dark"] .btn:hover,
 html[data-theme="dark"] .category-menu a:hover,
 html[data-theme="dark"] .shop-categories button:hover {
-    color: #e8e8e8;
-    border-color: rgba(255, 193, 7, 0.6);
-    background: rgba(255, 193, 7, 0.1);
+    background: rgba(255, 255, 255, 0.3);
+    border-color: #2a2e33;
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.2);
+    transform: translateY(-2px);
 }
+
 html[data-theme="dark"] .category-menu a.active,
 html[data-theme="dark"] .shop-categories button.active {
-    background: #FFC107;
-    color: #1a1a1a;
-    border-color: #FFC107;
+    background: #ffc800; 
+    color: #2a2e33;
+    border-color: #ffc800;
+    box-shadow: 0 4px 12px rgba(255, 200, 0, 0.4), 0 2px 5px rgba(0, 0, 0, 0.15);
+    font-weight: 700;
 }
 
-/* --- Карточки проектов --- */
-html[data-theme="dark"] .project-card {
-    background: #222222;
-    border-color: rgba(255, 255, 255, 0.06);
-    box-shadow:
-        0 1px 2px rgba(0, 0, 0, 0.35),
-        0 3px 10px rgba(0, 0, 0, 0.25);
+html[data-theme="dark"] .product-price { 
+    color: #2a2e33; 
+    font-weight: 800;
 }
-html[data-theme="dark"] .project-card:hover {
-    border-color: rgba(255, 193, 7, 0.45);
-    box-shadow:
-        0 8px 18px rgba(0, 0, 0, 0.35),
-        0 20px 40px rgba(0, 0, 0, 0.4),
-        0 0 24px rgba(255, 193, 7, 0.22);
-}
-html[data-theme="dark"] .project-card img {
-    background: #2a2a2a;
-    border-bottom-color: rgba(255, 255, 255, 0.05);
-}
-html[data-theme="dark"] .project-info h3 { color: #e8e8e8; }
-html[data-theme="dark"] .project-info p  { color: #909090; }
-
-/* --- Карточки товаров --- */
-html[data-theme="dark"] .product-card {
-    background: #222222;
-    border-color: rgba(255, 255, 255, 0.06);
-    box-shadow:
-        0 1px 2px rgba(0, 0, 0, 0.35),
-        0 3px 10px rgba(0, 0, 0, 0.25);
-}
-html[data-theme="dark"] .product-card:hover {
-    border-color: rgba(255, 193, 7, 0.45);
-}
-html[data-theme="dark"] .product-card img {
-    background: #2a2a2a;
-    border-bottom-color: rgba(255, 255, 255, 0.05);
-}
-html[data-theme="dark"] .product-info h3 { color: #e8e8e8; }
-html[data-theme="dark"] .product-info p  { color: #909090; }
-html[data-theme="dark"] .product-price    { color: #FFC107; }
-
 html[data-theme="dark"] .product-badge {
-    background: rgba(30, 30, 30, 0.92);
-    color: #d8d8d8;
-    border-color: rgba(255, 255, 255, 0.15);
-}
-html[data-theme="dark"] .product-badge.instock {
-    background: rgba(255, 193, 7, 0.16);
-    color: #FFC107;
-    border-color: rgba(255, 193, 7, 0.5);
+    background: #2a2e33; 
+    color: #ffc800;
+    border-color: transparent;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
 }
 html[data-theme="dark"] .product-badge.out {
-    background: rgba(255, 255, 255, 0.05);
-    color: #999;
-    border-color: rgba(255, 255, 255, 0.15);
-}
-html[data-theme="dark"] .product-badge.service {
-    background: rgba(255, 160, 0, 0.16);
-    color: #FFA000;
-    border-color: rgba(255, 160, 0, 0.5);
+    color: #a0aab2;
 }
 
-/* --- Соцсети --- */
 html[data-theme="dark"] .social-link {
-    color: #d8d8d8;
-    border-color: rgba(255, 255, 255, 0.15);
-    background: transparent;
+    color: #2a2e33;
+    border-color: rgba(42, 46, 51, 0.3);
+    background: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
 }
+
 html[data-theme="dark"] .social-link:hover {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.35);
-    color: #fff;
+    background: #ffc800;
+    color: #2a2e33;
+    border-color: #ffc800;
+    box-shadow: 0 6px 15px rgba(255, 200, 0, 0.3);
 }
+
+html[data-theme="dark"] .social-link.telegram:hover   { background: #229ED9; border-color: #229ED9; box-shadow: 0 6px 20px rgba(34, 158, 217, 0.35); color: #fff; }
+html[data-theme="dark"] .social-link.youtube:hover    { background: #FF0000; border-color: #FF0000; box-shadow: 0 6px 20px rgba(255, 0, 0, 0.35); color: #fff; }
+html[data-theme="dark"] .social-link.rutube:hover     { background: #ED1B2F; border-color: #ED1B2F; box-shadow: 0 6px 20px rgba(237, 27, 47, 0.35); color: #fff; }
+html[data-theme="dark"] .social-link.github:hover     { background: #2b2b2b; border-color: #6e5494; box-shadow: 0 6px 20px rgba(110, 84, 148, 0.35); color: #fff; }
+html[data-theme="dark"] .social-link.habr:hover       { background: #629FBC; border-color: #629FBC; box-shadow: 0 6px 20px rgba(98, 159, 188, 0.35); color: #fff; }
+html[data-theme="dark"] .social-link.hackaday:hover   { background: #1A1A1A; border-color: #1A1A1A; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5); color: #fff; }
+html[data-theme="dark"] .social-link.hackster:hover   { background: #1E7DC8; border-color: #1E7DC8; box-shadow: 0 6px 20px rgba(30, 125, 200, 0.35); color: #fff; }
+html[data-theme="dark"] .social-link.printables:hover { background: #FA6831; border-color: #FA6831; box-shadow: 0 6px 20px rgba(250, 104, 49, 0.35); color: #fff; }
+html[data-theme="dark"] .social-link.reddit:hover     { background: #FF4500; border-color: #FF4500; box-shadow: 0 6px 20px rgba(255, 69, 0, 0.35); color: #fff; }
+html[data-theme="dark"] .social-link.instagram:hover  { background: linear-gradient(45deg, #F58529, #DD2A7B, #8134AF); border-color: transparent; box-shadow: 0 6px 20px rgba(221, 42, 123, 0.35); color: #fff; }
+html[data-theme="dark"] .social-link.facebook:hover   { background: #1877F2; border-color: #1877F2; box-shadow: 0 6px 20px rgba(24, 119, 242, 0.35); color: #fff; }
+html[data-theme="dark"] .social-link.boosty:hover     { background: #F25E1F; border-color: #F25E1F; box-shadow: 0 6px 20px rgba(242, 94, 31, 0.35); color: #fff; }
+
 html[data-theme="dark"] .social-link .social-icon-img {
-    filter: invert(1) brightness(1.8);
+    filter: brightness(0) opacity(0.7); 
 }
 html[data-theme="dark"] .social-link:hover .social-icon-img {
-    filter: brightness(0) invert(1);
+    filter: brightness(0) invert(1) opacity(1) !important;
 }
 
-/* --- Email --- */
-html[data-theme="dark"] .email-link { color: #e8e8e8; }
+html[data-theme="dark"] .email-link { 
+    color: #2a2e33; 
+    background: transparent;
+}
 html[data-theme="dark"] .email-link:hover {
-    color: #1a1a1a;
-    background: #FFC107;
+    background: #ffc800;
+    color: #2a2e33;
+    box-shadow: 0 6px 20px rgba(255, 200, 0, 0.35);
 }
 
-/* --- Донат --- */
 html[data-theme="dark"] .donate-button {
-    color: #1a1a1a;
-    background: #FFC107;
+    color: #2a2e33;
+    background: #ffc800;
+    box-shadow: 0 8px 24px rgba(255, 200, 0, 0.4);
 }
-html[data-theme="dark"] .donate-button:hover { background: #FFD54F; }
-html[data-theme="dark"] .donate-button .donate-led {
-    background: #1a1a1a;
-    box-shadow:
-        0 0 0 2px rgba(26, 26, 26, 0.35),
-        inset 0 0 3px rgba(255, 255, 255, 0.25);
+html[data-theme="dark"] .donate-button:hover { 
+    background: #ffda33;
+    box-shadow: 0 14px 36px rgba(255, 200, 0, 0.6);
 }
 
-/* --- Новости / статьи --- */
-html[data-theme="dark"] .news-item {
-    background: rgba(255, 255, 255, 0.03);
-    border-color: rgba(255, 255, 255, 0.06);
-    border-left-color: #FFC107;
+html[data-theme="dark"] footer {
+    background: #2a2e33;
+    color: #a0aab2;
+    border-top-color: rgba(0, 0, 0, 0.5);
 }
-html[data-theme="dark"] .news-item:hover {
-    background: rgba(255, 193, 7, 0.06);
-    border-color: rgba(255, 193, 7, 0.35);
-}
-html[data-theme="dark"] .news-text  { color: #d8d8d8; }
-html[data-theme="dark"] .news-label { color: #FFC107; }
-html[data-theme="dark"] .news-date  { color: #707070; }
-html[data-theme="dark"] .news-link  { color: #FFC107; }
-html[data-theme="dark"] .news-link:hover { color: #fff; }
+html[data-theme="dark"] footer a { color: #ffc800; }
+html[data-theme="dark"] footer a:hover { color: #ffffff; }
 
-html[data-theme="dark"] .article-card {
-    background: #222222;
-    border-color: rgba(255, 255, 255, 0.06);
+html[data-theme="dark"] .pcb-bg svg { opacity: 0.3; } 
+html[data-theme="dark"] .pcb-bg .trace,
+html[data-theme="dark"] .pcb-bg .trace2,
+html[data-theme="dark"] .pcb-bg .pad,
+html[data-theme="dark"] .pcb-bg .via {
+    stroke: #d4bfa9; 
+    fill: #d4bfa9;
 }
-html[data-theme="dark"] .article-card:hover {
-    border-color: rgba(255, 193, 7, 0.45);
-    box-shadow:
-        0 8px 18px rgba(0, 0, 0, 0.35),
-        0 20px 40px rgba(0, 0, 0, 0.4),
-        0 0 24px rgba(255, 193, 7, 0.22);
-}
-html[data-theme="dark"] .article-card img {
-    background: #2a2a2a;
-    border-bottom-color: rgba(255, 255, 255, 0.05);
-}
-html[data-theme="dark"] .article-info h3 { color: #e8e8e8; }
-html[data-theme="dark"] .article-info p  { color: #a0a0a0; }
-html[data-theme="dark"] .article-date    { color: #707070; }
-html[data-theme="dark"] .article-tag {
-    background: rgba(255, 193, 7, 0.15);
-    color: #FFC107;
-    border-color: rgba(255, 193, 7, 0.4);
-}
-
-/* --- Прочее --- */
-html[data-theme="dark"] ::selection {
-    background: rgba(255, 193, 7, 0.4);
-    color: #fff;
-}
-html[data-theme="dark"] .pcb-bg svg { opacity: 0.35; }
 html[data-theme="dark"] .pcb-bg circle.dot {
-    filter: drop-shadow(0 0 6px #FFC107)
-            drop-shadow(0 0 12px rgba(255, 193, 7, 0.9));
+    fill: #ffc800 !important;
+    stroke: #ffc800 !important;
+    filter: drop-shadow(0 0 6px #ffc800) drop-shadow(0 0 12px rgba(255, 200, 0, 0.9));
 }
 
+html[data-theme="dark"] ::selection {
+    background: rgba(255, 200, 0, 0.4);
+    color: #1a1c1e;
+}
 
 /* ============================================================
    21. ПЛАВНЫЙ ПЕРЕХОД ТОЛЬКО В МОМЕНТ СМЕНЫ ТЕМЫ
@@ -2141,12 +2045,15 @@ html.theme-transitioning .product-badge,
 html.theme-transitioning .article-tag,
 html.theme-transitioning .donate-button,
 html.theme-transitioning .grid-lines line,
-html.theme-transitioning header h1,
-html.theme-transitioning header h1 .part-it,
-html.theme-transitioning header h1 .part-mode,
+html.theme-transitioning header .site-title,
+html.theme-transitioning header .site-title .part-it,
+html.theme-transitioning header .site-title .part-mode,
 html.theme-transitioning .logo .l-frame,
 html.theme-transitioning .logo .l-wings,
-html.theme-transitioning .logo .l-bar {
+html.theme-transitioning .logo .l-bar,
+html.theme-transitioning .pcb-bg .trace,
+html.theme-transitioning .pcb-bg .pad,
+html.theme-transitioning .pcb-bg .via {
     transition:
         background-color 0.35s ease,
         background 0.35s ease,

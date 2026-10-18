@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#ffffff">
 
     <title>Товары и услуги — ITFLYMODE</title>
-    <meta name="description" content="Товары ITFLYMODE: готовые устройства, разработка печатных плат, 3D-печать на заказ, консультации по электронике, книги.">
-    <meta name="keywords" content="ITFLYMODE, товары, устройства, разработка плат, 3D печать, книги, литература, Arduino, ESP32, STM32">
+    <meta name="description" content="Товары ITFLYMODE: готовые устройства, разработка печатных плат, 3D-печать на заказ, консультации по электронике, книги. Разработка устройств под заказ.">
+    <meta name="keywords" content="ITFLYMODE, товары, устройства, разработка плат, 3D печать, книги, литература, Arduino, ESP32, STM32, разработка под заказ">
     <meta name="author" content="ITFLYMODE">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://itflymode.github.io/shop.html">
@@ -17,7 +17,7 @@
 
     <meta property="og:type" content="website">
     <meta property="og:title" content="Товары и услуги — ITFLYMODE">
-    <meta property="og:description" content="Готовые устройства, разработка плат, 3D-печать, консультации, книги.">
+    <meta property="og:description" content="Готовые устройства, разработка плат, 3D-печать, консультации, книги. Разработка под заказ.">
     <meta property="og:image" content="https://itflymode.github.io/images/logo.jpg">
     <meta property="og:url" content="https://itflymode.github.io/shop.html">
     <meta property="og:site_name" content="ITFLYMODE">
@@ -25,6 +25,7 @@
 
     <link rel="stylesheet" href="style.css">
     <script src="pcb.js" defer></script>
+    <script src="filter.js" defer></script>
 </head>
 <body>
 
@@ -32,23 +33,16 @@
         <svg class="grid-lines" viewBox="0 0 1600 300" preserveAspectRatio="none" aria-hidden="true"></svg>
 
         <svg class="logo" viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg" aria-label="ITFLYMODE">
-            <path class="l-frame"
-                  d="M 425 55 L 55 55 L 55 455 L 455 455 L 455 85"
-                  fill="none"
-                  stroke="#3a3a3a"
-                  stroke-width="50"
-                  stroke-linecap="butt"
-                  stroke-linejoin="miter"/>
-
+            <path class="l-frame" d="M 425 55 L 55 55 L 55 455 L 455 455 L 455 85" fill="none" stroke="#3a3a3a" stroke-width="50" stroke-linecap="butt" stroke-linejoin="miter"/>
             <polygon class="l-wings" points="115,115 195,190 245,290 245,385 180,425" fill="#3a3a3a"/>
             <polygon class="l-wings" points="385,115 305,190 255,290 255,385 320,425" fill="#3a3a3a"/>
-
             <rect class="l-bar" x="175" y="445" width="150" height="12" fill="#e8e8e8"/>
-
             <rect class="l-square" x="430" y="30" width="50" height="50" fill="#FFC107"/>
         </svg>
 
-        <h1><span class="title-part part-it">IT</span><span class="title-part part-fly">FLY</span><span class="title-part part-mode">MODE</span></h1>
+        <div class="site-title">
+            <span class="title-part part-it">IT</span><span class="title-part part-fly">FLY</span><span class="title-part part-mode">MODE</span>
+        </div>
         <p>ПРИЯТНЫХ ПОКУПОК</p>
     </header>
 
@@ -60,10 +54,10 @@
         <a href="contacts.html">Контакты</a>
     </nav>
 
-    <div class="container">
+    <main class="container">
 
         <div class="section">
-            <h2>Товары</h2>
+            <h1>Товары</h1>
             <p>Витрина готовых устройств и услуг. Для заказа свяжитесь со мной.</p>
 
             <div class="shop-categories" id="shopCategories">
@@ -78,7 +72,7 @@
 
                 <div class="product-card" data-category="devices">
                     <span class="product-badge instock">В наличии</span>
-                    <img src="images/product1.jpg" alt="Устройство 1 от ITFLYMODE">
+                    <img src="images/logo.jpg" alt="Устройство 1 от ITFLYMODE" loading="lazy">
                     <div class="product-info">
                         <h3>Устройство 1</h3>
                         <p>Короткое описание товара.</p>
@@ -89,7 +83,7 @@
 
                 <div class="product-card" data-category="devices">
                     <span class="product-badge out">Нет в наличии</span>
-                    <img src="images/product2.jpg" alt="Устройство 2 от ITFLYMODE">
+                    <img src="images/logo.jpg" alt="Устройство 2 от ITFLYMODE" loading="lazy">
                     <div class="product-info">
                         <h3>Устройство 2</h3>
                         <p>Короткое описание товара.</p>
@@ -100,7 +94,7 @@
 
                 <div class="product-card" data-category="clothing">
                     <span class="product-badge instock">В наличии</span>
-                    <img src="images/product3.jpg" alt="Одежда 1 от ITFLYMODE">
+                    <img src="images/logo.jpg" alt="Одежда 1 от ITFLYMODE" loading="lazy">
                     <div class="product-info">
                         <h3>Одежда 1</h3>
                         <p>Короткое описание товара.</p>
@@ -111,7 +105,7 @@
 
                 <div class="product-card" data-category="clothing">
                     <span class="product-badge out">Нет в наличии</span>
-                    <img src="images/product4.jpg" alt="Одежда 2 от ITFLYMODE">
+                    <img src="images/logo.jpg" alt="Одежда 2 от ITFLYMODE" loading="lazy">
                     <div class="product-info">
                         <h3>Одежда 2</h3>
                         <p>Короткое описание товара.</p>
@@ -122,7 +116,7 @@
 
                 <div class="product-card" data-category="services">
                     <span class="product-badge service">Услуга</span>
-                    <img src="images/service1.jpg" alt="Разработка печатной платы — ITFLYMODE">
+                    <img src="images/logo.jpg" alt="Разработка печатной платы — ITFLYMODE" loading="lazy">
                     <div class="product-info">
                         <h3>Разработать плату</h3>
                         <p>Проектирование печатной платы под вашу задачу: схема, разводка, подготовка файлов для производства.</p>
@@ -133,7 +127,7 @@
 
                 <div class="product-card" data-category="services">
                     <span class="product-badge service">Услуга</span>
-                    <img src="images/service2.jpg" alt="3D печать на заказ — ITFLYMODE">
+                    <img src="images/logo.jpg" alt="3D печать на заказ — ITFLYMODE" loading="lazy">
                     <div class="product-info">
                         <h3>3D печать</h3>
                         <p>Печать деталей и корпусов на заказ. Материалы: PLA, PETG, ABS. Расчёт по вашей модели.</p>
@@ -144,7 +138,7 @@
 
                 <div class="product-card" data-category="services">
                     <span class="product-badge service">Услуга</span>
-                    <img src="images/service3.jpg" alt="Консультация по электронике — ITFLYMODE">
+                    <img src="images/logo.jpg" alt="Консультация по электронике — ITFLYMODE" loading="lazy">
                     <div class="product-info">
                         <h3>Консультация</h3>
                         <p>Вопрос по проекту, устройству или другой вопрос.</p>
@@ -153,9 +147,20 @@
                     </div>
                 </div>
 
+                <div class="product-card" data-category="services">
+                    <span class="product-badge service">Услуга</span>
+                    <img src="images/logo.jpg" alt="Разработка устройства под заказ — ITFLYMODE" loading="lazy">
+                    <div class="product-info">
+                        <h3>Разработка под заказ</h3>
+                        <p>Создам устройство с нуля под ваши задачи: от идеи и схемы до готового корпуса и прошивки.</p>
+                        <div class="product-price">По договоренности</div>
+                        <a href="https://t.me/ITFLYMODE" target="_blank" rel="noopener" class="btn">Обсудить</a>
+                    </div>
+                </div>
+
                 <div class="product-card" data-category="books">
                     <span class="product-badge instock">В наличии</span>
-                    <img src="images/book1.jpg" alt="Книга 1 — ITFLYMODE">
+                    <img src="images/logo.jpg" alt="Книга 1 — ITFLYMODE" loading="lazy">
                     <div class="product-info">
                         <h3>Книга 1</h3>
                         <p>Короткое описание книги.</p>
@@ -166,7 +171,7 @@
 
                 <div class="product-card" data-category="books">
                     <span class="product-badge out">В разработке</span>
-                    <img src="images/book2.jpg" alt="Книга 2 — ITFLYMODE">
+                    <img src="images/logo.jpg" alt="Книга 2 — ITFLYMODE" loading="lazy">
                     <div class="product-info">
                         <h3>Книга 2</h3>
                         <p>Короткое описание книги.</p>
@@ -177,7 +182,7 @@
 
                 <div class="product-card" data-category="books">
                     <span class="product-badge out">В разработке</span>
-                    <img src="images/book3.jpg" alt="Книга 3 — ITFLYMODE">
+                    <img src="images/logo.jpg" alt="Книга 3 — ITFLYMODE" loading="lazy">
                     <div class="product-info">
                         <h3>Книга 3</h3>
                         <p>Короткое описание книги.</p>
@@ -195,153 +200,12 @@
             <p>Следите за обновлениями!</p>
         </div>
 
-    </div>
+    </main>
 
     <footer>
         <svg class="grid-lines" viewBox="0 0 1600 150" preserveAspectRatio="none" aria-hidden="true"></svg>
-
         <p>© 2026 ITFLYMODE | Свяжитесь со мной: <a href="mailto:itflymode.contact@gmail.com">itflymode.contact@gmail.com</a></p>
     </footer>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const buttons = document.querySelectorAll('#shopCategories button');
-            const cards = document.querySelectorAll('#productsGrid .product-card');
-
-            const isMobile = window.innerWidth <= 900;
-            const baseQueueDelay = isMobile ? 500 : 200;
-
-            const queue = [];
-            let processing = false;
-
-            function processQueue() {
-                if (queue.length === 0) {
-                    processing = false;
-                    return;
-                }
-                processing = true;
-
-                const card = queue.shift();
-                card.classList.remove('queued');
-                card.style.transform = '';
-                void card.offsetWidth;
-                card.classList.add('appear');
-
-                let delay = baseQueueDelay;
-                if (queue.length > 6) delay = 80;
-                else if (queue.length > 3) delay = isMobile ? 150 : 100;
-                else if (queue.length > 1) delay = isMobile ? 300 : 150;
-
-                setTimeout(processQueue, delay);
-            }
-
-            function enqueueCard(card) {
-                if (card.classList.contains('appear') || card.classList.contains('queued')) return;
-                card.classList.add('queued');
-                queue.push(card);
-                if (!processing) processQueue();
-            }
-
-            function showVisibleCardsImmediately() {
-                let anyShown = false;
-                cards.forEach(function (card) {
-                    const rect = card.getBoundingClientRect();
-                    const vh = window.innerHeight;
-
-                    if (rect.top < vh && rect.bottom > -100) {
-                        if (card.classList.contains('queued')) {
-                            card.classList.remove('queued');
-                            const idx = queue.indexOf(card);
-                            if (idx > -1) queue.splice(idx, 1);
-                            card.style.transform = '';
-                            void card.offsetWidth;
-                            card.classList.add('appear');
-                            anyShown = true;
-                        }
-                    }
-                });
-                return anyShown;
-            }
-
-            const cardObserver = new IntersectionObserver(function (entries) {
-                entries.forEach(function (entry) {
-                    if (entry.isIntersecting) {
-                        const card = entry.target;
-                        card.classList.remove('queued');
-                        enqueueCard(card);
-                        cardObserver.unobserve(card);
-                    }
-                });
-            }, {
-                threshold: 0.15,
-                rootMargin: '0px 0px -80px 0px'
-            });
-
-            let lastScrollY = window.scrollY;
-            let scrollCheckTimer = null;
-
-            window.addEventListener('scroll', function () {
-                const currentY = window.scrollY;
-                const delta = Math.abs(currentY - lastScrollY);
-                lastScrollY = currentY;
-
-                if (delta > 200) {
-                    showVisibleCardsImmediately();
-                }
-
-                clearTimeout(scrollCheckTimer);
-                scrollCheckTimer = setTimeout(function () {
-                    if (queue.length > 0) {
-                        showVisibleCardsImmediately();
-                    }
-                }, 250);
-            }, { passive: true });
-
-            function applyFilter(category) {
-                queue.length = 0;
-                processing = false;
-
-                cards.forEach(function (card) {
-                    card.classList.remove('appear');
-                    card.classList.remove('queued');
-                    card.style.animationDelay = '';
-                    card.style.transform = '';
-
-                    cardObserver.unobserve(card);
-
-                    if (category === 'all' || card.dataset.category === category) {
-                        card.classList.remove('hidden');
-
-                        const rect = card.getBoundingClientRect();
-                        const vh = window.innerHeight;
-                        const inViewport = rect.top < vh - 80 && rect.bottom > 0;
-
-                        if (inViewport) {
-                            enqueueCard(card);
-                        } else {
-                            card.classList.add('queued');
-                            cardObserver.observe(card);
-                        }
-                    } else {
-                        card.classList.add('hidden');
-                    }
-                });
-            }
-
-            applyFilter('all');
-
-            buttons.forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    const category = btn.dataset.category;
-
-                    buttons.forEach(function (b) { b.classList.remove('active'); });
-                    btn.classList.add('active');
-
-                    applyFilter(category);
-                });
-            });
-        });
-    </script>
 
 </body>
 </html>
