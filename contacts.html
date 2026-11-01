@@ -12,7 +12,7 @@
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://itflymode.github.io/contacts.html">
 
-    <!-- ОБНОВЛЕННЫЕ ФАВИКОНКИ (без битого SVG) -->
+    <!-- ОБНОВЛЕННЫЕ ФАВИКОНКИ -->
     <link rel="icon" type="image/png" href="/favicon-96x96.png?v=2" sizes="96x96" />
     <link rel="shortcut icon" href="/favicon.ico?v=2" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
@@ -30,6 +30,7 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script src="pcb.js" defer></script>
+    <script src="stats.js?v=5" defer></script>
 
     <script type="application/ld+json">
     {
@@ -89,6 +90,49 @@
             <p>ITFLYMODE — это мой личный проект, где я делюсь своими разработками, видео, документацией и готовыми устройствами.</p>
             <p>Здесь вы найдёте мои проекты на Arduino, ESP32, STM32 и других платформах, а также статьи, прошивки и товары.</p>
         </div>
+
+        <!-- БЛОК СТАТИСТИКИ И ГРАФИКОВ -->
+        <div class="section stats-section" id="statsSection">
+            <h2>Статистика и навыки</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number-wrap">
+                        <span class="stat-number" id="expYears">0</span>
+                        <span class="stat-plus">+</span>
+                    </div>
+                    <div class="stat-label">Лет в Hardware / Software разработке</div>
+                    <div class="stat-sub">с 2018 года</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-number-wrap">
+                        <span class="stat-number" id="githubRepos">0</span>
+                    </div>
+                    <div class="stat-label">Open Source проектов</div>
+                    <div class="stat-sub">на GitHub</div>
+                </div>
+            </div>
+
+            <div class="charts-container">
+                <div class="chart-box">
+                    <div class="chart-header">
+                        <h3 class="skills-title">Стек языков</h3>
+                        <span class="chart-subtitle">Частота использования в проектах</span>
+                    </div>
+                    <div class="chart-svg-wrap" id="barChartContainer"></div>
+                </div>
+
+                <div class="chart-box">
+                    <div class="chart-header">
+                        <h3 class="skills-title">Проекты по годам</h3>
+                        <span class="chart-subtitle">GitHub</span>
+                    </div>
+                    <div class="chart-svg-wrap" id="lineChartContainer"></div>
+                </div>
+            </div>
+        </div>
+        <!-- КОНЕЦ БЛОКА СТАТИСТИКИ -->
 
         <div class="section centered">
             <h2>Мои страницы</h2>
