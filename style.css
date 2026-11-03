@@ -2131,7 +2131,7 @@ html.theme-transitioning .pcb-bg .via {
 .stat-label {
     font-family: 'Montserrat', sans-serif;
     font-weight: 800;
-    font-size: 0.85rem; /* Уменьшил, чтобы длинный текст влез */
+    font-size: 0.85rem;
     color: #3a3a3a;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -2184,7 +2184,7 @@ html.theme-transitioning .pcb-bg .via {
     font-size: 1rem;
     text-transform: uppercase;
     color: #3a3a3a;
-    margin-bottom: 4px; /* Уменьшил отступ, так как есть подзаголовок */
+    margin-bottom: 4px; 
     letter-spacing: -0.01em;
 }
 
@@ -2285,7 +2285,7 @@ html.theme-transitioning .pcb-bg .via {
     50% { opacity: 0.8; transform: scale(1.2); }
 }
 
-/* --- Тёмная тема --- */
+/* --- Тёмная тема для графиков --- */
 html[data-theme="dark"] .stat-card {
     background: rgba(0, 0, 0, 0.1);
     border-color: rgba(0, 0, 0, 0.2);
@@ -2313,10 +2313,234 @@ html[data-theme="dark"] .chart-axis-line { stroke: rgba(0, 0, 0, 0.2); }
 html[data-theme="dark"] .chart-axis-main { stroke: rgba(0, 0, 0, 0.4); }
 html[data-theme="dark"] .line-dot { stroke: #d4bfa9; }
 
-/* --- Мобильная адаптация --- */
 @media (max-width: 600px) {
     .stat-number { font-size: 2.8rem; }
     .stat-card { padding: 20px 15px; }
     .charts-container { grid-template-columns: 1fr; }
     .chart-svg-wrap { height: 230px; }
+}
+
+
+
+/* ============================================================
+   24. ОБЩИЕ СТИЛИ ДЛЯ СТРАНИЦЫ КОНТАКТЫ (Полоски и Анимации)
+   ============================================================ */
+
+.about-section-clean {
+    padding: 40px 30px !important;
+}
+
+.custom-header {
+    text-align: center !important;
+    width: 100% !important;
+    margin-bottom: 35px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+}
+
+/* Убираем стандартные левые палки у всех заголовков на этой странице */
+.about-section-clean h2::before,
+.about-section-clean h2::after {
+    display: none !important;
+}
+
+.about-section-clean .custom-header h2 {
+    font-family: 'Montserrat', 'Archivo', sans-serif !important;
+    font-style: italic !important;
+    font-weight: 900 !important;
+    font-size: 1.8rem !important;
+    color: #3a3a3a !important;
+    text-transform: uppercase !important;
+    letter-spacing: -0.02em !important;
+    margin: 0 0 10px 0 !important;
+    padding: 0 !important;
+    display: block !important;
+    text-align: center !important;
+}
+
+/* Обертка для заголовка, чтобы ловить наведение */
+.title-hover-wrap {
+    display: inline-block !important;
+    cursor: default !important;
+    padding-bottom: 5px !important;
+}
+
+/* НОВАЯ ШИРОКАЯ ПОЛОСКА С АНИМАЦИЕЙ */
+.header-line {
+    width: 100px !important; /* Пошире */
+    height: 3px !important;
+    background: #FFC107 !important;
+    border-radius: 2px !important;
+    margin: 0 auto !important;
+    box-shadow: 0 0 10px rgba(255, 193, 7, 0.5) !important;
+    transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease !important;
+}
+
+/* Эффект при наведении на заголовок */
+.title-hover-wrap:hover .header-line {
+    width: 180px !important; /* Расширяется */
+    box-shadow: 0 0 20px rgba(255, 193, 7, 0.9), 0 0 30px rgba(255, 193, 7, 0.5) !important; /* Начинает светиться */
+}
+
+/* Должность (подзаголовок под "О СЕБЕ") */
+.about-role {
+    display: block !important;
+    font-family: 'Inter', sans-serif !important;
+    font-size: 0.85rem !important;
+    font-weight: 600 !important;
+    color: #888888 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.15em !important;
+    margin-top: 10px !important; /* Отступ от полоски */
+    text-align: center !important;
+}
+
+
+/* --- ТЕКСТ "О СЕБЕ" --- */
+.about-body {
+    max-width: 850px !important; 
+    margin: 0 auto !important;
+    text-align: left !important; 
+}
+
+.about-body p.about-first-p {
+    font-family: 'Inter', sans-serif !important;
+    font-size: 1rem !important;
+    color: #555555 !important;
+    line-height: 1.8 !important;
+    margin: 0 0 20px 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    opacity: 0; 
+    will-change: transform, opacity;
+}
+
+.about-body p.about-first-p::before,
+.about-body p.about-first-p::after {
+    display: none !important;
+    content: none !important;
+}
+
+.about-section-clean.visible .about-body p.about-first-p {
+    animation: fadeSlideUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards !important;
+}
+
+/* Второй абзац (плашка) */
+.about-body p.about-last-p {
+    font-family: 'Inter', sans-serif !important;
+    font-size: 1rem !important;
+    color: #555555 !important;
+    line-height: 1.8 !important;
+    margin: 24px 0 0 0 !important;
+    padding: 24px 30px !important; 
+    border-radius: 12px !important;
+    display: block !important;
+    max-width: 100% !important;
+    position: relative !important;
+    overflow: hidden !important; 
+    
+    opacity: 1 !important;
+    transform: none !important;
+
+    background-image: linear-gradient(rgba(58, 58, 58, 0.025), rgba(58, 58, 58, 0.025)) !important;
+    background-repeat: no-repeat !important;
+    background-position: left top !important;
+    background-size: 0% 100% !important;
+    border-left: 2px solid transparent !important;
+    
+    transition:
+        background-size 1s cubic-bezier(0.65, 0, 0.35, 1),
+        border-left-color 1s cubic-bezier(0.65, 0, 0.35, 1) !important;
+}
+
+.about-body p.about-last-p::before {
+    content: '' !important;
+    display: inline-block !important;
+    width: 5px !important;
+    height: 5px !important;
+    background: #FFC107 !important;
+    border-radius: 50% !important;
+    margin-right: 10px !important;
+    box-shadow: 0 0 6px rgba(255, 193, 7, 0.7) !important;
+    vertical-align: middle !important;
+    transform: translateY(-1px) !important;
+    position: relative !important;
+    z-index: 2 !important;
+}
+
+.about-body p.about-last-p::after {
+    content: '' !important;
+    position: absolute !important;
+    inset: 0 !important;
+    background: #ffffff !important;
+    border-radius: inherit !important;
+    transform: translateX(0) !important;
+    transition: transform 1.6s cubic-bezier(0.65, 0, 0.35, 1) 0.55s !important;
+    pointer-events: none !important;
+    z-index: 1 !important;
+    display: block !important;
+}
+
+.about-section-clean.visible .about-body p.about-last-p {
+    background-size: 100% 100% !important;
+    border-left-color: rgba(58, 58, 58, 0.08) !important;
+}
+
+.about-section-clean.visible .about-body p.about-last-p::after {
+    transform: translateX(101%) !important;
+}
+
+@keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Статистика */
+.stats-section .stats-grid,
+.stats-section .charts-container {
+    max-width: 900px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+
+/* Одинаковый шрифт для "на GitHub" */
+.stat-sub, 
+.chart-subtitle {
+    font-family: 'Inter', sans-serif !important;
+    font-size: 0.75rem !important;
+    color: #999 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    font-weight: 500 !important;
+    display: block !important;
+    margin-top: 6px !important;
+    text-align: center !important;
+}
+
+.chart-header .chart-subtitle {
+    margin-bottom: 0 !important;
+}
+
+/* Текст в "Поддержать проект" по центру */
+.donate-section > p {
+    text-align: center !important;
+    margin-bottom: 24px !important;
+}
+
+/* Темная тема */
+html[data-theme="dark"] .about-section-clean { background: #d4bfa9; }
+html[data-theme="dark"] .about-section-clean .custom-header h2,
+html[data-theme="dark"] .about-role { color: #2a2e33 !important; }
+html[data-theme="dark"] .about-body p { color: #3c434b !important; }
+
+html[data-theme="dark"] .about-body p.about-last-p::after {
+    background: #d4bfa9 !important; 
+}
+html[data-theme="dark"] .about-body p.about-last-p {
+    background-image: linear-gradient(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.05)) !important;
+}
+html[data-theme="dark"] .about-section-clean.visible .about-body p.about-last-p {
+    border-left-color: rgba(0, 0, 0, 0.1) !important;
 }

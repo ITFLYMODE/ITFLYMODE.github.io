@@ -7,8 +7,18 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!statsSection) return;
 
     // ---------- 1. СЧЁТЧИКИ ----------
-    const currentYear = new Date().getFullYear();
-    const expYears = currentYear - 2018;
+    // Расчет стажа с августа 2026 года
+    const now = new Date();
+    const startDate = new Date(2026, 7, 1); // Месяцы в JS считаются с 0, поэтому 7 = Август
+    
+    let expYears = now.getFullYear() - startDate.getFullYear();
+    const monthDiff = now.getMonth() - startDate.getMonth();
+    
+    // Корректировка, если текущая дата еще не наступила в этом году
+    if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < startDate.getDate())) {
+        expYears--;
+    }
+    expYears = Math.max(0, expYears); // Не показываем отрицательные значения
 
     const cacheKey = 'github_repos_count';
     const cacheTimeKey = 'github_repos_time';
@@ -17,8 +27,8 @@ document.addEventListener('DOMContentLoaded', function () {
     async function getGitHubReposCount() {
         const cachedData = localStorage.getItem(cacheKey);
         const cachedTime = localStorage.getItem(cacheTimeKey);
-        const now = Date.now();
-        if (cachedData && cachedTime && (now - cachedTime < cacheDuration)) {
+        const nowTime = Date.now();
+        if (cachedData && cachedTime && (nowTime - cachedTime < cacheDuration)) {
             return parseInt(cachedData, 10);
         }
         try {
@@ -27,7 +37,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const data = await res.json();
             const count = data.public_repos;
             localStorage.setItem(cacheKey, count);
-            localStorage.setItem(cacheTimeKey, now);
+            localStorage.setItem(cacheTimeKey, nowTime);
             return count;
         } catch (e) {
             return cachedData ? parseInt(cachedData, 10) : 0;
@@ -52,13 +62,14 @@ document.addEventListener('DOMContentLoaded', function () {
         const container = document.getElementById('barChartContainer');
         if (!container) return;
 
+        // Реалистичные данные для Full-stack Embedded разработчика
         const data = [
-            { label: 'C', value: 92 },
+            { label: 'C', value: 95 },
             { label: 'C++', value: 88 },
-            { label: 'Python', value: 78 },
-            { label: 'Rust', value: 62 },
-            { label: 'ASM', value: 55 },
-            { label: 'JS', value: 70 }
+            { label: 'Python', value: 75 },
+            { label: 'JS', value: 60 },
+            { label: 'ASM', value: 45 },
+            { label: 'Rust', value: 25 }
         ];
 
         const W = 320, H = 260;
@@ -95,15 +106,15 @@ document.addEventListener('DOMContentLoaded', function () {
         container.innerHTML = svg;
     }
 
-    // ---------- 3. ГРАФИК 2 — СТУПЕНЧАТАЯ ЛИНИЯ (Умная ось X) ----------
+    // ---------- 3. ГРАФИК 2 — ПЛАВНАЯ КРИВАЯ (Умная ось X) ----------
     async function getProjectsByYear() {
-        const cKey = 'github_projects_by_year_v5';
-        const tKey = 'github_projects_time_v5';
-        const now = Date.now();
+        const cKey = 'github_projects_by_year_v10'; // Обновил версию кэша на v10
+        const tKey = 'github_projects_time_v10';
+        const nowTime = Date.now();
         const cData = localStorage.getItem(cKey);
         const cTime = localStorage.getItem(tKey);
 
-        if (cData && cTime && (now - cTime < cacheDuration)) {
+        if (cData && cTime && (nowTime - cTime < cacheDuration)) {
             try { return JSON.parse(cData); } catch (e) {}
         }
 
@@ -128,45 +139,26 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const yearsSet = new Set();
             
-            // 1. Всегда добавляем 2018 (старт)
-            yearsSet.add(2018);
+            // 1. Добавляем базовый год перед стартом (чтобы график рос от 0 к 1)
+            yearsSet.add(2025); 
+            
+            // 2. Добавляем стартовый год проекта
+            yearsSet.add(2026);
+            
+            // 3. Добавляем текущий год (чтобы график не обрывался)
+            yearsSet.add(new Date().getFullYear());
 
-            // 2. Ищем самый первый год, где есть проекты
-            let firstProjectYear = 9999;
+            // 4. Добавляем все годы, в которых реально есть проекты
             for (const y in byYear) {
-                const yearNum = Number(y);
-                if (byYear[yearNum] > 0 && yearNum < firstProjectYear) {
-                    firstProjectYear = yearNum;
-                }
+                if (byYear[y] > 0) yearsSet.add(Number(y));
             }
 
-            if (firstProjectYear !== 9999) {
-                yearsSet.add(firstProjectYear);
-                if (firstProjectYear - 1 >= 2018) {
-                    yearsSet.add(firstProjectYear - 1);
-                }
-            } else {
-                yearsSet.add(currentYear - 1);
-            }
-
-            // 3. Всегда добавляем последние 4 года
-            for (let i = 0; i < 4; i++) {
-                yearsSet.add(currentYear - i);
-            }
-
-            // 4. Добавляем любой другой год, в котором были проекты
-            for (const y in byYear) {
-                const yearNum = Number(y);
-                if (byYear[yearNum] > 0) {
-                    yearsSet.add(yearNum);
-                }
-            }
-
+            // Сортируем по возрастанию (слева направо)
             const sortedYears = Array.from(yearsSet).sort((a, b) => a - b);
             const result = sortedYears.map(y => ({ year: y, value: byYear[y] || 0 }));
 
             localStorage.setItem(cKey, JSON.stringify(result));
-            localStorage.setItem(tKey, now);
+            localStorage.setItem(tKey, nowTime);
             return result;
         } catch (e) {
             return cData ? JSON.parse(cData) : [];
@@ -194,9 +186,10 @@ document.addEventListener('DOMContentLoaded', function () {
         const yMax = Math.ceil(maxDataValue / yStepValue) * yStepValue;
         const yStepsCount = yMax / yStepValue;
 
+        // Высчитываем точки
         const points = data.map((d, i) => ({
             x: pad.left + (data.length === 1 ? chartW / 2 : (chartW / (data.length - 1)) * i),
-            y: H - pad.bottom - (d.value / yMax) * chartH,
+            y: H - pad.bottom - (d.value / yMax) * chartH, 
             value: d.value,
             year: d.year
         }));
@@ -205,14 +198,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
         svg += `<defs>
             <linearGradient id="lineAreaGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#FFC107" stop-opacity="0.45" />
+                <stop offset="0%" stop-color="#FFC107" stop-opacity="0.35" />
                 <stop offset="100%" stop-color="#FFC107" stop-opacity="0" />
             </linearGradient>
         </defs>`;
 
+        // Оси
         svg += `<line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${H - pad.bottom}" class="chart-axis-main" />`;
         svg += `<line x1="${pad.left}" y1="${H - pad.bottom}" x2="${W - pad.right}" y2="${H - pad.bottom}" class="chart-axis-main" />`;
 
+        // Сетка по Y
         for (let i = 0; i <= yStepsCount; i++) {
             const v = i * yStepValue;
             const y = H - pad.bottom - (chartH / yStepsCount) * i;
@@ -220,36 +215,49 @@ document.addEventListener('DOMContentLoaded', function () {
             svg += `<text x="${pad.left - 8}" y="${y + 3}" class="chart-label" text-anchor="end">${v}</text>`;
         }
 
+        // Подписи по X
         data.forEach((d, i) => {
             svg += `<text x="${points[i].x}" y="${H - pad.bottom + 16}" class="chart-label" text-anchor="middle">${d.year}</text>`;
         });
 
-        let lineD = `M ${points[0].x},${H - pad.bottom}`; 
-        
-        for (let i = 0; i < points.length; i++) {
-            const p = points[i];
-            lineD += ` H ${p.x}`;
-            lineD += ` V ${p.y}`;
+        // Генерация плавной кривой (S-кривая)
+        let lineD = `M ${points[0].x},${points[0].y}`;
+        for (let i = 0; i < points.length - 1; i++) {
+            const p0 = points[i];
+            const p1 = points[i + 1];
+            const midX = (p0.x + p1.x) / 2;
+            lineD += ` C ${midX},${p0.y} ${midX},${p1.y} ${p1.x},${p1.y}`;
         }
         
-        const areaD = lineD + ` V ${H - pad.bottom} H ${points[0].x} Z`;
+        // Заливка под кривой
+        const areaD = `${lineD} L ${points[points.length - 1].x},${H - pad.bottom} L ${points[0].x},${H - pad.bottom} Z`;
 
         svg += `<path d="${areaD}" class="line-area" fill="url(#lineAreaGradient)" />`;
         svg += `<path d="${lineD}" class="line-path" fill="none" />`;
 
+        // Точки на графике с подсказками
         points.forEach(p => {
-            svg += `<circle cx="${p.x}" cy="${p.y}" r="3.5" class="line-dot" />`;
+            svg += `
+            <circle cx="${p.x}" cy="${p.y}" r="4" class="line-dot">
+                <title>${p.year} год: ${p.value} проектов</title>
+            </circle>`;
         });
 
+        // Пульсирующая точка на конце графика (Анимация через SVG, чтобы не уплывала)
         if (points.length > 0) {
             const lastP = points[points.length - 1];
-            svg += `<circle cx="${lastP.x}" cy="${lastP.y}" r="6" fill="#FFC107" opacity="0.4" class="pulse-dot" />`;
-            svg += `<circle cx="${lastP.x}" cy="${lastP.y}" r="3.5" class="line-dot" />`;
+            svg += `
+            <circle cx="${lastP.x}" cy="${lastP.y}" r="4" fill="#FFC107" opacity="0.6">
+                <animate attributeName="r" values="4;10;4" dur="2s" repeatCount="indefinite" />
+                <animate attributeName="opacity" values="0.6;0;0.6" dur="2s" repeatCount="indefinite" />
+            </circle>
+            <circle cx="${lastP.x}" cy="${lastP.y}" r="4" class="line-dot" />`;
         }
 
         svg += `</svg>`;
         container.innerHTML = svg;
 
+        // Анимация отрисовки линии
         const pathEl = container.querySelector('.line-path');
         if (pathEl) {
             const len = pathEl.getTotalLength();
@@ -298,7 +306,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const pathEl = el.querySelector('.line-path');
             if (pathEl) {
                 requestAnimationFrame(() => {
-                    pathEl.style.transition = 'stroke-dashoffset 2.2s cubic-bezier(0.65, 0, 0.35, 1)';
+                    pathEl.style.transition = 'stroke-dashoffset 2s cubic-bezier(0.65, 0, 0.35, 1)';
                     pathEl.style.strokeDashoffset = 0;
                 });
             }
