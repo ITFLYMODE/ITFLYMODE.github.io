@@ -1069,11 +1069,21 @@ footer a:hover {
 }
 
 .product-badge.service {
-    background: rgba(255, 160, 0, 0.14);
-    color: #b36b00;
-    border-color: rgba(255, 160, 0, 0.5);
+    background: #FFC107; /* Чистый фирменный желтый без градиентов */
+    color: #3a3a3a;      /* Темно-серый текст, как у тебя в заголовках */
+    border: 1px solid rgba(0, 0, 0, 0.1); /* Едва заметная темная обводка для строгости */
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1); /* Легкая тень, чтобы читалось на светлом фоне */
+    font-weight: 700;
+    letter-spacing: 0.08em; /* Чуть разряженный текст для инженерного вида */
+    transition: all 0.25s ease;
 }
 
+/* При наведении на карточку овал становится чуть ярче, но не теряет строгости */
+.product-card:hover .product-badge.service {
+    background: #FFD54F; /* Чуть более светлый желтый */
+    box-shadow: 0 4px 10px rgba(255, 193, 7, 0.4); /* Добавляем желтое свечение */
+    transform: scale(1.02); /* Едва заметное увеличение */
+}
 /* ============================================================
    10. КОНТАКТЫ
    ============================================================ */
@@ -2543,4 +2553,23 @@ html[data-theme="dark"] .about-body p.about-last-p {
 }
 html[data-theme="dark"] .about-section-clean.visible .about-body p.about-last-p {
     border-left-color: rgba(0, 0, 0, 0.1) !important;
+}
+____________________________
+
+/* темная тема исправление овала 1. В покое в темной теме: темный фон, желтый текст */
+html[data-theme="dark"] .product-badge.service {
+    background: #2a2e33 !important; /* Темный фон (цвет карточки) */
+    color: #ffc800 !important;      /* Желтый текст */
+    border-color: rgba(255, 200, 0, 0.3) !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* 2. При наведении в темной теме: желтый фон, ЧЕРНЫЙ текст */
+html[data-theme="dark"] .product-card:hover .product-badge.service {
+    background: #ffc800 !important; /* Желтый фон */
+    color: #000000 !important;      /* ЧИСТЫЙ ЧЕРНЫЙ ТЕКСТ */
+    border-color: #ffc800 !important;
+    box-shadow: 0 4px 12px rgba(255, 200, 0, 0.6) !important; /* Усилили свечение */
+    transform: scale(1.05);         /* Легкое увеличение */
+    text-shadow: none !important;   /* Убираем любые тени у текста, чтобы был четким */
 }
