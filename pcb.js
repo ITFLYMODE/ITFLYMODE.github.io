@@ -1,6 +1,6 @@
 /* ============================================================
    ITFLYMODE — фон (PCB + точки) + сетка + scroll-анимации + sticky
-   + переключатель темы (клик по логотипу)
+   + дорожки в кибер-теме (благородный красный + циан/маджента точки)
    ============================================================ */
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -374,71 +374,83 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 /* ============================================================
-   ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ — клик по логотипу
+   ITFLYMODE — ДОРОЖКИ PCB В КИБЕР-ТЕМЕ
+   Благородный багровый + циан/маджента точки (как глитч)
    ============================================================ */
-
 (function () {
-    const STORAGE_KEY = 'itflymode-theme';
-    const DARK = 'dark';
-    const LIGHT = 'light';
-    let transitionTimer = null;
-
-    function applyTheme(theme, animate) {
-        if (animate) {
-            document.documentElement.classList.add('theme-transitioning');
-            clearTimeout(transitionTimer);
-            transitionTimer = setTimeout(function () {
-                document.documentElement.classList.remove('theme-transitioning');
-            }, 420);
-        }
-
-        if (theme === DARK) {
-            document.documentElement.setAttribute('data-theme', 'dark');
-        } else {
-            document.documentElement.removeAttribute('data-theme');
-        }
+    function isCyber() {
+        return document.documentElement.getAttribute('data-theme') === 'cyber';
     }
 
-    function getInitialTheme() {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved === DARK || saved === LIGHT) return saved;
-        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            return DARK;
+    function colorPcb() {
+        const pcb = document.querySelector('.pcb-bg');
+        if (!pcb) return;
+
+        if (!isCyber()) {
+            pcb.querySelectorAll('path, line, polyline, .trace, .trace2, .pad, .via, circle, rect').forEach(el => {
+                el.style.removeProperty('stroke');
+                el.style.removeProperty('fill');
+                el.style.removeProperty('stroke-width');
+                el.style.removeProperty('opacity');
+                el.style.removeProperty('filter');
+            });
+            pcb.style.removeProperty('opacity');
+            pcb.style.removeProperty('filter');
+            pcb.style.removeProperty('background');
+            pcb.style.removeProperty('z-index');
+            const s = pcb.querySelector('svg');
+            if (s) { s.style.removeProperty('opacity'); s.style.removeProperty('filter'); }
+            return;
         }
-        return LIGHT;
-    }
 
-    // Применяем сразу, чтобы не мигало
-    applyTheme(getInitialTheme(), false);
+        pcb.style.setProperty('opacity', '1', 'important');
+        pcb.style.setProperty('filter', 'none', 'important');
+        pcb.style.setProperty('background', 'transparent', 'important');
+        pcb.style.setProperty('z-index', '0', 'important');
 
-    document.addEventListener('DOMContentLoaded', function () {
-        const logo = document.querySelector('header .logo');
-        if (!logo) return;
+        const svgEl = pcb.querySelector('svg');
+        if (svgEl) {
+            svgEl.style.setProperty('opacity', '1', 'important');
+            svgEl.style.setProperty('filter', 'none', 'important');
+        }
 
-        logo.setAttribute('role', 'button');
-        logo.setAttribute('aria-label', 'Переключить тему');
-        logo.setAttribute('title', 'Переключить тему');
-
-        let current = document.documentElement.hasAttribute('data-theme') ? DARK : LIGHT;
-
-        logo.addEventListener('click', function () {
-            current = current === DARK ? LIGHT : DARK;
-            applyTheme(current, true);
-            localStorage.setItem(STORAGE_KEY, current);
+        // Дорожки: приглушённый багровый, мягкое свечение
+        pcb.querySelectorAll('.trace, .trace2, path, line, polyline').forEach(el => {
+            el.style.setProperty('fill', 'none', 'important');
+            el.style.setProperty('stroke', '#a61b1b', 'important');
+            el.style.setProperty('stroke-width', '1.6', 'important');
+            el.style.setProperty('opacity', '0.85', 'important');
+            el.style.setProperty('filter', 'drop-shadow(0 0 3px rgba(166,27,27,.6))', 'important');
         });
 
-        // Реакция на системную тему, если пользователь не выбирал вручную
-        if (window.matchMedia) {
-            const mq = window.matchMedia('(prefers-color-scheme: dark)');
-            const handler = function (e) {
-                if (!localStorage.getItem(STORAGE_KEY)) {
-                    const next = e.matches ? DARK : LIGHT;
-                    applyTheme(next, true);
-                    current = next;
-                }
-            };
-            if (mq.addEventListener) mq.addEventListener('change', handler);
-            else if (mq.addListener) mq.addListener(handler);
-        }
+        // Площадки/переходные отверстия: чуть ярче
+        pcb.querySelectorAll('.pad, .via, rect').forEach(el => {
+            el.style.setProperty('fill', '#c42b2b', 'important');
+            el.style.setProperty('stroke', '#c42b2b', 'important');
+            el.style.setProperty('opacity', '0.9', 'important');
+            el.style.setProperty('filter', 'none', 'important');
+        });
+
+        // Точки: чередуем циан / маджента, как глитч
+        const dotColors = ['#22e6ff', '#ff2d8a', '#22e6ff', '#ff2d8a'];
+        pcb.querySelectorAll('circle.dot').forEach((el, i) => {
+            const color = dotColors[i % dotColors.length];
+            el.style.setProperty('fill', color, 'important');
+            el.style.setProperty('stroke', color, 'important');
+            el.style.setProperty('opacity', '1', 'important');
+            el.style.setProperty('filter', 'drop-shadow(0 0 4px ' + color + ')', 'important');
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        colorPcb();
+        setTimeout(colorPcb, 300);
+    });
+
+    window.addEventListener('load', colorPcb);
+
+    new MutationObserver(colorPcb).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme']
     });
 })();

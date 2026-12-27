@@ -2573,3 +2573,4 @@ html[data-theme="dark"] .product-card:hover .product-badge.service {
     transform: scale(1.05);         /* Легкое увеличение */
     text-shadow: none !important;   /* Убираем любые тени у текста, чтобы был четким */
 }
+
