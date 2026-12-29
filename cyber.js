@@ -103,3 +103,151 @@
     window.__cyberClear = clearCyber;
     document.addEventListener('DOMContentLoaded', initCyber);
 })();
+
+/* ============================================================
+   ITFLYMODE — CYBER v3: серийники, статусы, HUD, вспышка
+   ============================================================ */
+(function () {
+    function isCyber() {
+        return document.documentElement.getAttribute('data-theme') === 'cyber';
+    }
+
+    function decorateCards() {
+        if (!isCyber()) return;
+
+        // серийный номер + полоса статуса на карточках
+        document.querySelectorAll('.project-card, .product-card, .article-card').forEach((card, i) => {
+            if (!card.querySelector('.cy-sn')) {
+                const sn = document.createElement('span');
+                sn.className = 'cy-sn';
+                sn.textContent = 'SN: 0x' + (0x7F00 + i * 17).toString(16).toUpperCase();
+                card.appendChild(sn);
+            }
+            if (!card.querySelector('.cy-status')) {
+                const st = document.createElement('div');
+                st.className = 'cy-status';
+                // статус по бейджу
+                const badge = card.querySelector('.product-badge');
+                let state = 'online';
+                let label = 'ONLINE';
+                if (badge) {
+                    const t = badge.textContent.toLowerCase();
+                    if (t.includes('нет')) { state = 'offline'; label = 'OFFLINE'; }
+                    else if (t.includes('разработ') || t.includes('услуг')) { state = 'test'; label = 'TEST'; }
+                }
+                st.dataset.state = state;
+                st.textContent = label;
+                card.appendChild(st);
+            }
+        });
+    }
+
+    function decorateSections() {
+        if (!isCyber()) return;
+
+        document.querySelectorAll('.section').forEach((sec, i) => {
+            // уголки-скобки
+            if (!sec.querySelector('.cy-brackets')) {
+                const br = document.createElement('div');
+                br.className = 'cy-brackets';
+                sec.appendChild(br);
+            }
+            // техно-подписи к заголовкам
+            sec.querySelectorAll('h1, h2').forEach(h => {
+                if (!h.dataset.sub) {
+                    h.dataset.sub = '// MODULE ' + String(i + 1).padStart(2, '0') + '  // STATUS: ACTIVE';
+                }
+            });
+        });
+    }
+
+    function addLevelBadge() {
+        if (!isCyber()) return;
+        const header = document.querySelector('header');
+        if (!header || header.querySelector('.cy-level')) return;
+        const lvl = document.createElement('div');
+        lvl.className = 'cy-level';
+        lvl.textContent = 'LVL 07 // NETRUNNER';
+        header.appendChild(lvl);
+    }
+
+    function addSysStatus() {
+        if (!isCyber()) return;
+        const footer = document.querySelector('footer');
+        if (!footer || footer.querySelector('.cy-sysstatus')) return;
+        const s = document.createElement('span');
+        s.className = 'cy-sysstatus';
+        s.innerHTML = 'SYS: <b>OK</b> &nbsp;|&nbsp; CPU: <b>42°C</b> &nbsp;|&nbsp; NET: <b>STABLE</b>';
+        footer.appendChild(s);
+    }
+
+    function markActiveNav() {
+        if (!isCyber()) return;
+        const path = location.pathname.split('/').pop() || 'index.html';
+        document.querySelectorAll('nav a').forEach(a => {
+            const href = a.getAttribute('href') || '';
+            if (href === path || (path === '' && href === 'index.html')) {
+                a.classList.add('active');
+                a.setAttribute('aria-current', 'page');
+            }
+        });
+    }
+
+    function addFlash() {
+        if (document.querySelector('.cy-flash')) return;
+        const f = document.createElement('div');
+        f.className = 'cy-flash';
+        document.body.appendChild(f);
+
+        document.addEventListener('click', (e) => {
+            if (!isCyber()) return;
+            if (e.target.closest('a, button, input, textarea, .btn, .social-link, .logo, .donate-button')) return;
+            f.classList.add('on');
+            setTimeout(() => f.classList.remove('on'), 100);
+        });
+    }
+
+    function run() {
+        if (!isCyber()) return;
+        decorateCards();
+        decorateSections();
+        addLevelBadge();
+        addSysStatus();
+        markActiveNav();
+        addFlash();
+    }
+
+    document.addEventListener('DOMContentLoaded', run);
+    window.addEventListener('load', run);
+
+    // при переключении темы
+    new MutationObserver(run).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme']
+    });
+})();
+
+/* ============================================================
+   ITFLYMODE — Хабр: перекраска в циан в кибер-теме
+   ============================================================ */
+(function () {
+    function paintHabr() {
+        if (document.documentElement.getAttribute('data-theme') !== 'cyber') return;
+        const img = document.querySelector('.social-link.habr .social-icon-img');
+        if (!img) return;
+        // Если ещё не заменили — подменяем на data-URI SVG в цвете cyan
+        if (img.dataset.cyberPainted === '1') return;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20"><path fill="#22e6ff" d="M0 0h24v24H0z" fill-opacity="0"/><path fill="#22e6ff" d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.6 0 12 0zm4.9 18.3h-2.3v-4.4c0-1.1-.4-1.8-1.4-1.8-.8 0-1.2.5-1.4 1.1-.1.2-.1.5-.1.7v4.4H9.4V5.7h2.3v4.6c.6-.9 1.6-1.5 2.9-1.5 2 0 3.3 1.3 3.3 4v5.5z"/></svg>`;
+        img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+        img.dataset.cyberPainted = '1';
+        img.style.filter = 'none';
+    }
+
+    document.addEventListener('DOMContentLoaded', paintHabr);
+    window.addEventListener('load', paintHabr);
+
+    new MutationObserver(paintHabr).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme']
+    });
+})();
