@@ -4,10 +4,19 @@
 (function () {
     let elements = [];
     let preloadShown = false;
+    let hackEl = null;
+    let hackBound = false;
 
     function clearCyber() {
         elements.forEach(el => el.remove());
         elements = [];
+        hackEl = null;
+
+        const title = document.querySelector('header .site-title');
+        if (title) {
+            title.classList.remove('cy-glitch');
+            title.removeAttribute('data-text');
+        }
     }
 
     function showPreload() {
@@ -83,20 +92,24 @@
             }
         });
 
-        const hack = document.createElement('div');
-        hack.className = 'cy-hack';
-        hack.textContent = 'BREACHING...';
-        document.body.appendChild(hack);
-        elements.push(hack);
+        hackEl = document.createElement('div');
+        hackEl.className = 'cy-hack';
+        hackEl.textContent = 'BREACHING...';
+        document.body.appendChild(hackEl);
+        elements.push(hackEl);
 
-        document.addEventListener('click', (e) => {
-            if (document.documentElement.getAttribute('data-theme') !== 'cyber') return;
-            if (e.target.closest('a, button, input, textarea, .donate-button, .btn, .social-link, .logo')) return;
-            hack.classList.add('on');
-            hack.textContent = 'BREACHING...';
-            setTimeout(() => { hack.textContent = 'ACCESS GRANTED'; }, 500);
-            setTimeout(() => { hack.classList.remove('on'); }, 1100);
-        });
+        if (!hackBound) {
+            hackBound = true;
+            document.addEventListener('click', (e) => {
+                if (document.documentElement.getAttribute('data-theme') !== 'cyber') return;
+                if (!hackEl) return;
+                if (e.target.closest('a, button, input, textarea, .donate-button, .btn, .social-link, .logo')) return;
+                hackEl.classList.add('on');
+                hackEl.textContent = 'BREACHING...';
+                setTimeout(() => { hackEl.textContent = 'ACCESS GRANTED'; }, 500);
+                setTimeout(() => { hackEl.classList.remove('on'); }, 1100);
+            });
+        }
     }
 
     window.__cyberInit = initCyber;
@@ -108,14 +121,33 @@
    ITFLYMODE — CYBER v3: серийники, статусы, HUD, вспышка
    ============================================================ */
 (function () {
+    let flashEl = null;
+    let flashBound = false;
+
     function isCyber() {
         return document.documentElement.getAttribute('data-theme') === 'cyber';
+    }
+
+    function cleanup() {
+        document.querySelectorAll(
+            '.cy-level, .cy-sysstatus, .cy-sn, .cy-status, .cy-brackets, .cy-flash'
+        ).forEach(el => el.remove());
+
+        document.querySelectorAll('.section h1, .section h2').forEach(h => {
+            h.removeAttribute('data-sub');
+        });
+
+        document.querySelectorAll('nav a').forEach(a => {
+            a.classList.remove('active');
+            a.removeAttribute('aria-current');
+        });
+
+        flashEl = null;
     }
 
     function decorateCards() {
         if (!isCyber()) return;
 
-        // серийный номер + полоса статуса на карточках
         document.querySelectorAll('.project-card, .product-card, .article-card').forEach((card, i) => {
             if (!card.querySelector('.cy-sn')) {
                 const sn = document.createElement('span');
@@ -126,7 +158,6 @@
             if (!card.querySelector('.cy-status')) {
                 const st = document.createElement('div');
                 st.className = 'cy-status';
-                // статус по бейджу
                 const badge = card.querySelector('.product-badge');
                 let state = 'online';
                 let label = 'ONLINE';
@@ -146,13 +177,11 @@
         if (!isCyber()) return;
 
         document.querySelectorAll('.section').forEach((sec, i) => {
-            // уголки-скобки
             if (!sec.querySelector('.cy-brackets')) {
                 const br = document.createElement('div');
                 br.className = 'cy-brackets';
                 sec.appendChild(br);
             }
-            // техно-подписи к заголовкам
             sec.querySelectorAll('h1, h2').forEach(h => {
                 if (!h.dataset.sub) {
                     h.dataset.sub = '// MODULE ' + String(i + 1).padStart(2, '0') + '  // STATUS: ACTIVE';
@@ -194,21 +223,29 @@
     }
 
     function addFlash() {
-        if (document.querySelector('.cy-flash')) return;
-        const f = document.createElement('div');
-        f.className = 'cy-flash';
-        document.body.appendChild(f);
+        if (!isCyber()) return;
+        if (flashEl) return;
+        flashEl = document.createElement('div');
+        flashEl.className = 'cy-flash';
+        document.body.appendChild(flashEl);
 
-        document.addEventListener('click', (e) => {
-            if (!isCyber()) return;
-            if (e.target.closest('a, button, input, textarea, .btn, .social-link, .logo, .donate-button')) return;
-            f.classList.add('on');
-            setTimeout(() => f.classList.remove('on'), 100);
-        });
+        if (!flashBound) {
+            flashBound = true;
+            document.addEventListener('click', (e) => {
+                if (!isCyber()) return;
+                if (!flashEl) return;
+                if (e.target.closest('a, button, input, textarea, .btn, .social-link, .logo, .donate-button')) return;
+                flashEl.classList.add('on');
+                setTimeout(() => flashEl.classList.remove('on'), 100);
+            });
+        }
     }
 
     function run() {
-        if (!isCyber()) return;
+        if (!isCyber()) {
+            cleanup();
+            return;
+        }
         decorateCards();
         decorateSections();
         addLevelBadge();
@@ -220,7 +257,6 @@
     document.addEventListener('DOMContentLoaded', run);
     window.addEventListener('load', run);
 
-    // при переключении темы
     new MutationObserver(run).observe(document.documentElement, {
         attributes: true,
         attributeFilter: ['data-theme']
@@ -228,25 +264,133 @@
 })();
 
 /* ============================================================
-   ITFLYMODE — Хабр: перекраска в циан в кибер-теме
+   ITFLYMODE — Хабр: оригинальный логотип в циане (кибер-тема)
    ============================================================ */
 (function () {
+    const HABR_CYAN = 'https://cdn.simpleicons.org/habr/22e6ff';
+    const HABR_ORIG = 'https://cdn.simpleicons.org/habr/333333';
+
+    function isCyber() {
+        return document.documentElement.getAttribute('data-theme') === 'cyber';
+    }
+
     function paintHabr() {
-        if (document.documentElement.getAttribute('data-theme') !== 'cyber') return;
         const img = document.querySelector('.social-link.habr .social-icon-img');
         if (!img) return;
-        // Если ещё не заменили — подменяем на data-URI SVG в цвете cyan
-        if (img.dataset.cyberPainted === '1') return;
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20"><path fill="#22e6ff" d="M0 0h24v24H0z" fill-opacity="0"/><path fill="#22e6ff" d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.6 0 12 0zm4.9 18.3h-2.3v-4.4c0-1.1-.4-1.8-1.4-1.8-.8 0-1.2.5-1.4 1.1-.1.2-.1.5-.1.7v4.4H9.4V5.7h2.3v4.6c.6-.9 1.6-1.5 2.9-1.5 2 0 3.3 1.3 3.3 4v5.5z"/></svg>`;
-        img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
-        img.dataset.cyberPainted = '1';
-        img.style.filter = 'none';
+
+        if (isCyber()) {
+            if (img.dataset.cyberPainted !== '1') {
+                img.dataset.origSrc = img.getAttribute('src') || HABR_ORIG;
+                img.dataset.cyberPainted = '1';
+            }
+            img.src = HABR_CYAN;
+        } else if (img.dataset.cyberPainted === '1') {
+            img.src = img.dataset.origSrc || HABR_ORIG;
+            delete img.dataset.cyberPainted;
+        }
     }
 
     document.addEventListener('DOMContentLoaded', paintHabr);
     window.addEventListener('load', paintHabr);
 
     new MutationObserver(paintHabr).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme']
+    });
+})();
+
+/* ============================================================
+   ITFLYMODE — CYBER HACK TERMINAL (экран взлома под статистикой)
+   ============================================================ */
+(function () {
+    let termEl = null;
+    let timer = null;
+    let lineIndex = 0;
+
+    const LOG_LINES = [
+        '<span class="cy-dim">[sys]</span> init <span class="cy-cmd">netrunner</span> session... <span class="cy-ok">OK</span>',
+        '<span class="cy-dim">[net]</span> target: <span class="cy-cmd">itflymode.github.io</span>',
+        '<span class="cy-dim">[spi]</span> bus 0x1A handshake... <span class="cy-ok">200</span>',
+        '<span class="cy-warn">[warn]</span> firewall detected // bypassing...',
+        '<span class="cy-dim">[mcu]</span> flash <span class="cy-cmd">STM32F4</span> @ 168MHz <span class="cy-ok">OK</span>',
+        '<span class="cy-dim">[mcu]</span> esp32 wifi sniff <span class="cy-ok">CONNECTED</span>',
+        '<span class="cy-dim">[pkg]</span> inject <span class="cy-cmd">firmware.bin</span> -> 0x08004000',
+        '<span class="cy-dim">[pcb]</span> trace check: GND/VCC/SPI/I2C <span class="cy-ok">PASS</span>',
+        '<span class="cy-dim">[git]</span> pull <span class="cy-cmd">ITFLYMODE/repos</span> ... <span class="cy-ok">SYNC</span>',
+        '<span class="cy-dim">[qa]</span> logic analyzer capture... <span class="cy-ok">DONE</span>',
+        '<span class="cy-warn">[hack]</span> breaching /api/stats... <span class="cy-ok">99%</span>',
+        '<span class="cy-dim">[sys]</span> trace blocked // proxy <span class="cy-cmd">0x7F</span> <span class="cy-ok">ACTIVE</span>',
+        '<span class="cy-dim">[c]</span> compile <span class="cy-cmd">main.c</span> -O2 -Wall... <span class="cy-ok">0 ERR</span>',
+        '<span class="cy-dim">[cpp]</span> link <span class="cy-cmd">drivers/*.o</span>... <span class="cy-ok">LINKED</span>',
+        '<span class="cy-warn">[hack]</span> decrypting skill matrix... <span class="cy-ok">ROOT</span>',
+        '<span class="cy-dim">[sys]</span> connection stable // IP 10.0.0.7'
+    ];
+
+    function isCyber() {
+        return document.documentElement.getAttribute('data-theme') === 'cyber';
+    }
+
+    function makeLine() {
+        const line = document.createElement('div');
+        line.className = 'cy-term-line';
+        line.innerHTML = LOG_LINES[lineIndex % LOG_LINES.length];
+        lineIndex++;
+        return line;
+    }
+
+    function startTerminal() {
+        if (!isCyber()) return;
+        if (termEl) return;
+
+        const section = document.getElementById('statsSection');
+        if (!section) return;
+
+        termEl = document.createElement('div');
+        termEl.className = 'cy-terminal';
+        termEl.innerHTML = `
+            <div class="cy-term-corner tl"></div>
+            <div class="cy-term-corner tr"></div>
+            <div class="cy-term-corner bl"></div>
+            <div class="cy-term-corner br"></div>
+            <div class="cy-term-scan"></div>
+            <div class="cy-term-head">
+                <span><span class="cy-term-dot"></span>// BREACHING NODE_0x7F</span>
+                <span class="cy-term-status">ROOT ACCESS: ACTIVE</span>
+            </div>
+            <div class="cy-term-body"></div>
+        `;
+
+        section.appendChild(termEl);
+        const body = termEl.querySelector('.cy-term-body');
+
+        for (let i = 0; i < 5; i++) {
+            body.appendChild(makeLine());
+        }
+
+        timer = setInterval(() => {
+            if (!isCyber() || !termEl) return;
+            const line = makeLine();
+            body.appendChild(line);
+            while (body.children.length > 8) {
+                body.removeChild(body.firstChild);
+            }
+        }, 750);
+    }
+
+    function stopTerminal() {
+        if (timer) { clearInterval(timer); timer = null; }
+        if (termEl) { termEl.remove(); termEl = null; }
+    }
+
+    function run() {
+        if (isCyber()) startTerminal();
+        else stopTerminal();
+    }
+
+    document.addEventListener('DOMContentLoaded', run);
+    window.addEventListener('load', run);
+
+    new MutationObserver(run).observe(document.documentElement, {
         attributes: true,
         attributeFilter: ['data-theme']
     });

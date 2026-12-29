@@ -3,6 +3,7 @@
    Только под html[data-theme="cyber"].
    ============================================================ */
 
+/* ---------- 01. ПЕРЕМЕННЫЕ ---------- */
 html[data-theme="cyber"]{
     --cy-bg:#0a0e14;
     --cy-bg2:#0f151d;
@@ -23,7 +24,7 @@ html[data-theme="cyber"]{
     background:var(--cy-bg);
 }
 
-/* ---------- Фон ---------- */
+/* ---------- 02. ФОН, ВИНЬЕТКА, СКАНЛАЙНЫ ---------- */
 html[data-theme="cyber"] body{
     background:
         radial-gradient(ellipse 90% 60% at 50% -10%, rgba(34,230,255,.08) 0%, transparent 60%),
@@ -33,8 +34,6 @@ html[data-theme="cyber"] body{
     font-family:'JetBrains Mono','Consolas',monospace;
     cursor:crosshair;
 }
-
-/* Виньетка + сканлайны */
 html[data-theme="cyber"] body::before{
     content:"";position:fixed;inset:0;z-index:9998;pointer-events:none;
     background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45) 100%);
@@ -44,25 +43,30 @@ html[data-theme="cyber"] body::after{
     background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);
     mix-blend-mode:multiply;
 }
+html[data-theme="cyber"] ::selection{
+    background:rgba(34,230,255,.30);
+    color:#fff;
+}
 
-/* ---------- Типографика ---------- */
+/* ---------- 03. ТИПОГРАФИКА ---------- */
 html[data-theme="cyber"] h1,
 html[data-theme="cyber"] h2,
-html[data-theme="cyber"] h3,
-html[data-theme="cyber"] .site-title{
+html[data-theme="cyber"] h3{
     font-family:'Archivo','Arial Black',sans-serif;
     font-style:italic;
     text-transform:uppercase;
-    letter-spacing:.04em;
-    color:#fff;
+    letter-spacing:.05em;
+    color:#ffecec;
     text-shadow:
-        0 0 10px rgba(34,230,255,.55),
-        0 0 26px rgba(34,230,255,.25),
-        2px 0 var(--cy-magenta),
-        -2px 0 var(--cy-cyan);
+        0 0 2px #ff3b3b,
+        0 0 10px rgba(255,59,59,.75),
+        0 0 26px rgba(255,0,0,.45),
+        2px 0 #7a1a1a,
+        -2px 0 #ff3b3b;
+    -webkit-text-stroke:.4px rgba(255,59,59,.35);
 }
 
-/* ---------- Шапка ---------- */
+/* ---------- 04. ШАПКА И ЛОГОТИП ---------- */
 html[data-theme="cyber"] header{
     background:
         radial-gradient(ellipse 80% 70% at 50% -20%,rgba(34,230,255,.16) 0%,transparent 70%),
@@ -79,654 +83,174 @@ html[data-theme="cyber"] header{
 }
 html[data-theme="cyber"] header .logo{
     margin:0 auto 10px;
+    filter:
+        drop-shadow(0 0 10px rgba(34,230,255,.8))
+        drop-shadow(0 0 28px rgba(34,230,255,.35));
 }
+html[data-theme="cyber"] header .logo .l-frame{stroke:var(--cy-cyan)}
+html[data-theme="cyber"] header .logo .l-wings{fill:var(--cy-cyan)}
+html[data-theme="cyber"] header .logo .l-bar{fill:var(--cy-bg)}
+html[data-theme="cyber"] header .logo .l-square{fill:var(--cy-yellow)}
+html[data-theme="cyber"] header .logo:hover{
+    animation:cyLogoGlitch .4s steps(2) infinite;
+}
+@keyframes cyLogoGlitch{
+    0%,100%{transform:translate(0,0)}
+    25%{transform:translate(0,-2px)}
+    50%{transform:translate(0,2px)}
+    75%{transform:translate(0,-1px)}
+}
+
 html[data-theme="cyber"] header .site-title{
-    display:block;
-    white-space:normal;
-    margin:0 0 6px;
+    position:relative;
+    display:inline-block;
+    font-family:'Archivo','Arial Black',sans-serif;
+    font-style:italic;
+    font-weight:900;
+    font-size:3.2rem;
+    letter-spacing:.06em;
     line-height:1.05;
+    text-transform:uppercase;
+    color:#fff;
     text-align:center;
+    text-shadow:
+        0 0 2px #fff,
+        0 0 10px rgba(34,230,255,.75),
+        0 0 26px rgba(34,230,255,.45),
+        2px 0 rgba(255,45,138,.85),
+        -2px 0 rgba(34,230,255,.85);
+    filter:drop-shadow(0 0 18px rgba(34,230,255,.25));
 }
+html[data-theme="cyber"] header .site-title .part-it{
+    color:#eaffff;
+    text-shadow:
+        0 0 2px #fff,
+        0 0 10px rgba(34,230,255,.9),
+        0 0 24px rgba(34,230,255,.55),
+        -2px 0 rgba(34,230,255,.85);
+}
+html[data-theme="cyber"] header .site-title .part-fly{
+    color:var(--cy-yellow);
+    text-shadow:
+        0 0 2px #fff,
+        0 0 10px rgba(255,230,0,.9),
+        0 0 26px rgba(255,230,0,.6),
+        0 0 40px rgba(255,230,0,.35),
+        2px 0 rgba(255,45,138,.8),
+        -2px 0 rgba(34,230,255,.8);
+}
+html[data-theme="cyber"] header .site-title .part-mode{
+    color:#eaffff;
+    text-shadow:
+        0 0 2px #fff,
+        0 0 10px rgba(34,230,255,.9),
+        0 0 24px rgba(34,230,255,.55),
+        2px 0 rgba(255,45,138,.85);
+}
+html[data-theme="cyber"] header .site-title::before,
+html[data-theme="cyber"] header .site-title::after{
+    content:attr(data-text);
+    position:absolute;
+    left:0; top:0;
+    width:100%;
+    overflow:hidden;
+    pointer-events:none;
+    opacity:0;
+    transition:opacity .15s ease;
+}
+html[data-theme="cyber"] header .site-title::before{
+    color:var(--cy-magenta);
+    transform:translate(-2px,-1px);
+    clip-path:inset(0 0 55% 0);
+}
+html[data-theme="cyber"] header .site-title::after{
+    color:var(--cy-cyan);
+    transform:translate(2px,1px);
+    clip-path:inset(55% 0 0 0);
+}
+html[data-theme="cyber"] header .site-title:hover::before,
+html[data-theme="cyber"] header .site-title:hover::after{
+    opacity:.85;
+    animation:cyTitleGlitch .35s steps(2) infinite;
+}
+@keyframes cyTitleGlitch{
+    0%,100%{transform:translate(-2px,-1px)}
+    50%{transform:translate(2px,1px)}
+}
+
 html[data-theme="cyber"] header p{
     display:block;
-    margin:0 auto;
+    margin:4px auto 0;
     text-align:center;
     max-width:100%;
     line-height:1.4;
     white-space:normal;
-    color:var(--cy-dim);
-    letter-spacing:.45em;
+    color:var(--cy-cyan);
+    opacity:.85;
+    font-family:'JetBrains Mono',monospace;
+    font-size:.66rem;
+    letter-spacing:.5em;
+    text-transform:uppercase;
+    text-shadow:0 0 10px rgba(34,230,255,.55);
 }
-html[data-theme="cyber"] header .site-title .part-it,
-html[data-theme="cyber"] header .site-title .part-mode{color:#fff}
-html[data-theme="cyber"] header .site-title .part-fly{
-    color:var(--cy-yellow);
-    text-shadow:0 0 22px rgba(255,230,0,.8);
-}
-html[data-theme="cyber"] .logo .l-frame{stroke:var(--cy-cyan)}
-html[data-theme="cyber"] .logo .l-wings{fill:var(--cy-cyan)}
-html[data-theme="cyber"] .logo .l-bar{fill:var(--cy-bg)}
-html[data-theme="cyber"] .logo .l-square{fill:var(--cy-yellow)}
-html[data-theme="cyber"] .logo{
-    filter:drop-shadow(0 0 10px rgba(34,230,255,.8))
-           drop-shadow(0 0 28px rgba(34,230,255,.35));
+html[data-theme="cyber"] header p::before,
+html[data-theme="cyber"] header p::after{
+    content:"";
+    display:inline-block;
+    width:26px;
+    height:1px;
+    margin:0 12px;
+    vertical-align:middle;
+    background:linear-gradient(90deg,transparent,var(--cy-red),transparent);
+    box-shadow:0 0 8px var(--cy-red);
+    opacity:.8;
 }
 
-/* ---------- Навигация ---------- */
-html[data-theme="cyber"] nav{
-    background:rgba(7,11,16,.88);
-    -webkit-backdrop-filter:blur(18px) saturate(160%);
-            backdrop-filter:blur(18px) saturate(160%);
-    border-bottom:1px solid var(--cy-line);
-    box-shadow:0 0 30px rgba(34,230,255,.06);
-    position:relative;
-    z-index:2;
-}
-html[data-theme="cyber"] nav a{
-    color:var(--cy-dim);
-    letter-spacing:.14em;
-    text-transform:uppercase;
-    font-size:.76rem;
-    font-family:'JetBrains Mono',monospace;
-    position:relative;
-}
-html[data-theme="cyber"] nav a:hover{
-    color:var(--cy-cyan);
-    text-shadow:0 0 12px var(--cy-cyan);
-}
-html[data-theme="cyber"] nav a::before{
-    content:"▸";
+html[data-theme="cyber"] .cy-level{
     position:absolute;
-    left:-14px;
-    opacity:0;
+    top:44px; right:26px;
+    z-index:1002;
+    font-family:'JetBrains Mono',monospace;
+    font-size:.62rem;
+    letter-spacing:.2em;
+    text-transform:uppercase;
     color:var(--cy-yellow);
-    transition:.2s;
+    text-shadow:0 0 10px rgba(255,230,0,.6);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    pointer-events:none;
 }
-html[data-theme="cyber"] nav a:hover::before{opacity:1;left:-10px}
-html[data-theme="cyber"] nav a::after{
+html[data-theme="cyber"] .cy-level::before{
+    content:"";
+    width:8px; height:8px;
     background:var(--cy-yellow);
+    transform:rotate(45deg);
     box-shadow:0 0 10px var(--cy-yellow);
-}
-html[data-theme="cyber"] nav.scrolled{
-    background:rgba(7,11,16,.97);
-    box-shadow:0 6px 30px rgba(34,230,255,.10);
+    animation:cyBlink 1.4s steps(2) infinite;
 }
 
-/* ---------- Секции ---------- */
-html[data-theme="cyber"] .section{
-    background:var(--cy-panel);
-    border:1px solid var(--cy-line);
-    border-radius:0;
-    box-shadow:
-        inset 0 0 40px rgba(34,230,255,.05),
-        0 0 24px rgba(34,230,255,.08);
-    clip-path:polygon(
-        0 0,
-        calc(100% - 18px) 0,
-        100% 18px,
-        100% 100%,
-        18px 100%,
-        0 calc(100% - 18px)
-    );
-    position:relative;
-    overflow:hidden;
-    z-index:2;
+/* Сетка в шапке и подвале */
+html[data-theme="cyber"] header .grid-lines{
+    filter:drop-shadow(0 0 2px rgba(34,230,255,.25)) !important;
+    opacity:.45 !important;
 }
-html[data-theme="cyber"] .section::before{
-    content:"";
-    position:absolute;top:0;left:0;right:0;height:2px;
-    background:linear-gradient(90deg,var(--cy-cyan),var(--cy-magenta),var(--cy-yellow));
-    box-shadow:0 0 14px var(--cy-cyan);
-    z-index:3;
+html[data-theme="cyber"] .grid-lines line{
+    stroke:rgba(34,230,255,.38) !important;
+    stroke-width:1px !important;
 }
-html[data-theme="cyber"] .section::after{
-    content:"";
-    position:absolute;top:0;right:0;
-    width:18px;height:18px;
-    background:linear-gradient(135deg,transparent 50%,var(--cy-cyan) 50%);
-    opacity:.85;
-    z-index:3;
-    pointer-events:none;
+html[data-theme="cyber"] footer .grid-lines{
+    z-index:0 !important;
+    opacity:.35 !important;
+    pointer-events:none !important;
+    filter:drop-shadow(0 0 2px rgba(34,230,255,.25)) !important;
 }
-html[data-theme="cyber"] .section:hover{
-    border-color:var(--cy-line2);
-    box-shadow:
-        inset 0 0 50px rgba(34,230,255,.08),
-        0 0 40px rgba(34,230,255,.22);
+html[data-theme="cyber"] footer .grid-lines line{
+    stroke:rgba(34,230,255,.55) !important;
+    stroke-width:1px !important;
 }
 
-html[data-theme="cyber"] .section > *{position:relative;z-index:2}
-html[data-theme="cyber"] .section .cy-scan{
-    position:absolute;left:0;right:0;height:1px;
-    background:linear-gradient(90deg,transparent,var(--cy-cyan),transparent);
-    box-shadow:0 0 12px var(--cy-cyan);
-    opacity:.3;
-    animation:cyPanelScan 6s linear infinite;
-    pointer-events:none;z-index:1;
-}
-@keyframes cyPanelScan{0%{top:0}100%{top:100%}}
-
-html[data-theme="cyber"] .section h1,
-html[data-theme="cyber"] .section h2{
-    color:#fff;
-    position:relative;
-    padding-left:22px;
-}
-html[data-theme="cyber"] .section h1::before,
-html[data-theme="cyber"] .section h2::before{
-    content:"";
-    position:absolute;left:0;top:6px;bottom:6px;width:4px;
-    background:var(--cy-yellow);
-    box-shadow:0 0 12px var(--cy-yellow);
-    border-radius:0;
-    opacity:1;transform:scaleY(1);
-    animation:none;
-}
-html[data-theme="cyber"] .section h1::after,
-html[data-theme="cyber"] .section h2::after{
-    content:"//";
-    position:absolute;
-    right:0;
-    top:50%;
-    transform:translateY(-50%);
-    color:var(--cy-cyan);
-    font-size:.9em;
-    opacity:.45;
-    text-shadow:0 0 10px var(--cy-cyan);
-}
-
-html[data-theme="cyber"] .section > p{
-    background:rgba(34,230,255,.035);
-    border-left:2px solid var(--cy-cyan);
-    color:var(--cy-text);
-    border-radius:0;
-    font-family:'JetBrains Mono',monospace;
-    font-size:.84rem;
-    letter-spacing:.01em;
-    position:relative;
-    padding-left:26px;
-}
-html[data-theme="cyber"] .section > p::before{
-    content:"▸";
-    position:absolute;
-    left:10px;
-    top:50%;
-    transform:translateY(-50%);
-    color:var(--cy-yellow);
-    background:none;
-    box-shadow:none;
-    border-radius:0;
-    font-size:.8rem;
-    width:auto;height:auto;
-    margin:0;
-}
-html[data-theme="cyber"] .section.centered > p{
-    color:var(--cy-text);
-    padding-left:0;
-    border-left:none;
-    background:transparent;
-}
-html[data-theme="cyber"] .section.centered > p::before{display:none}
-
-/* ---------- Кнопки ---------- */
-html[data-theme="cyber"] .btn{
-    background:rgba(34,230,255,.05);
-    color:var(--cy-cyan);
-    border:1px solid var(--cy-cyan);
-    border-radius:0;
-    font-family:'JetBrains Mono',monospace;
-    letter-spacing:.14em;
-    text-transform:uppercase;
-    font-size:.72rem;
-    position:relative;
-    overflow:hidden;
-    clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
-    transition:.18s;
-}
-html[data-theme="cyber"] .btn::before{
-    content:"";
-    position:absolute;
-    top:0;left:-100%;
-    width:60%;height:100%;
-    background:linear-gradient(90deg,transparent,rgba(34,230,255,.35),transparent);
-    transition:.4s;
-}
-html[data-theme="cyber"] .btn:hover{
-    background:var(--cy-cyan);
-    color:#000;
-    box-shadow:0 0 26px var(--cy-cyan),inset 0 0 18px rgba(0,0,0,.4);
-    transform:translateX(4px);
-}
-html[data-theme="cyber"] .btn:hover::before{left:140%}
-
-/* ---------- Фильтры ---------- */
-html[data-theme="cyber"] .category-menu a,
-html[data-theme="cyber"] .shop-categories button{
-    background:rgba(34,230,255,.04);
-    color:var(--cy-dim);
-    border:1px solid var(--cy-line);
-    border-radius:0;
-    box-shadow:none;
-    font-family:'JetBrains Mono',monospace;
-    letter-spacing:.12em;
-    text-transform:uppercase;
-    font-size:.7rem;
-    padding:10px 18px;
-    position:relative;
-    clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
-    transition:.2s;
-}
-html[data-theme="cyber"] .category-menu a::before,
-html[data-theme="cyber"] .shop-categories button::before{
-    content:"";
-    position:absolute;
-    left:6px;top:50%;
-    width:4px;height:4px;
-    background:var(--cy-dim);
-    transform:translateY(-50%) rotate(45deg);
-    transition:.2s;
-}
-html[data-theme="cyber"] .category-menu a:hover,
-html[data-theme="cyber"] .shop-categories button:hover{
-    color:var(--cy-cyan);
-    border-color:var(--cy-cyan);
-    box-shadow:0 0 18px rgba(34,230,255,.30);
-}
-html[data-theme="cyber"] .category-menu a:hover::before,
-html[data-theme="cyber"] .shop-categories button:hover::before{background:var(--cy-cyan)}
-html[data-theme="cyber"] .category-menu a.active,
-html[data-theme="cyber"] .shop-categories button.active{
-    background:var(--cy-yellow);
-    color:#000;
-    border-color:var(--cy-yellow);
-    box-shadow:0 0 22px rgba(255,230,0,.45);
-    font-weight:700;
-}
-html[data-theme="cyber"] .category-menu a.active::before,
-html[data-theme="cyber"] .shop-categories button.active::before{background:#000}
-
-/* ---------- Карточки ---------- */
-html[data-theme="cyber"] .project-card,
-html[data-theme="cyber"] .product-card,
-html[data-theme="cyber"] .article-card{
-    position:relative;
-    background:var(--cy-panel);
-    border:1px solid var(--cy-line);
-    border-radius:0;
-    box-shadow:
-        inset 0 0 30px rgba(34,230,255,.05),
-        0 0 18px rgba(34,230,255,.08);
-    clip-path:polygon(
-        0 0,
-        calc(100% - 18px) 0,
-        100% 18px,
-        100% 100%,
-        18px 100%,
-        0 calc(100% - 18px)
-    );
-    transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
-}
-html[data-theme="cyber"] .project-card::before,
-html[data-theme="cyber"] .product-card::before,
-html[data-theme="cyber"] .article-card::before{
-    content:"";
-    position:absolute;top:0;left:0;right:0;height:2px;
-    background:linear-gradient(90deg,var(--cy-cyan),var(--cy-magenta),var(--cy-yellow));
-    box-shadow:0 0 12px var(--cy-cyan);
-    z-index:3;
-}
-html[data-theme="cyber"] .project-card::after,
-html[data-theme="cyber"] .product-card::after,
-html[data-theme="cyber"] .article-card::after{
-    content:"";
-    position:absolute;top:0;right:0;
-    width:18px;height:18px;
-    background:linear-gradient(135deg,transparent 50%,var(--cy-cyan) 50%);
-    opacity:.85;
-    z-index:3;
-    pointer-events:none;
-}
-html[data-theme="cyber"] .project-card:hover,
-html[data-theme="cyber"] .product-card:hover,
-html[data-theme="cyber"] .article-card:hover{
-    transform:translateY(-5px);
-    border-color:var(--cy-line2);
-    box-shadow:
-        inset 0 0 40px rgba(34,230,255,.10),
-        0 0 34px rgba(34,230,255,.28);
-}
-html[data-theme="cyber"] .project-card img,
-html[data-theme="cyber"] .product-card img,
-html[data-theme="cyber"] .article-card img{
-    background:#050a0f;
-    filter:contrast(1.08) saturate(1.1) hue-rotate(-8deg);
-    border-bottom:1px solid var(--cy-line);
-}
-html[data-theme="cyber"] .project-info h3,
-html[data-theme="cyber"] .product-info h3,
-html[data-theme="cyber"] .article-info h3{
-    color:#fff;
-    text-shadow:0 0 8px rgba(34,230,255,.45);
-}
-html[data-theme="cyber"] .project-info p,
-html[data-theme="cyber"] .product-info p,
-html[data-theme="cyber"] .article-info p{
-    color:var(--cy-text);
-    font-family:'JetBrains Mono',monospace;
-    font-size:.72rem;
-    background-image:linear-gradient(rgba(34,230,255,.05),rgba(34,230,255,.05));
-}
-html[data-theme="cyber"] .project-info p::before,
-html[data-theme="cyber"] .product-info p::before{
-    background-color:var(--cy-cyan);
-    box-shadow:0 0 10px var(--cy-cyan);
-}
-html[data-theme="cyber"] .product-price{
-    color:var(--cy-yellow);
-    text-shadow:0 0 12px rgba(255,230,0,.55);
-}
-html[data-theme="cyber"] .product-badge{
-    background:rgba(0,0,0,.78);
-    color:var(--cy-cyan);
-    border:1px solid var(--cy-cyan);
-    border-radius:0;
-    font-family:'JetBrains Mono',monospace;
-    letter-spacing:.12em;
-    box-shadow:0 0 12px rgba(34,230,255,.35);
-    clip-path:polygon(0 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%);
-}
-html[data-theme="cyber"] .product-badge.instock{color:var(--cy-yellow);border-color:var(--cy-yellow)}
-html[data-theme="cyber"] .product-badge.out{color:var(--cy-dim);border-color:var(--cy-dim)}
-html[data-theme="cyber"] .product-badge.service{
-    background:var(--cy-magenta);
-    color:#fff;
-    border-color:var(--cy-magenta);
-    box-shadow:0 0 16px rgba(255,45,138,.55);
-}
-
-/* ---------- Статистика ---------- */
-html[data-theme="cyber"] .stat-card{
-    background:var(--cy-panel);
-    border:1px solid var(--cy-line);
-    border-radius:0;
-    clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
-}
-html[data-theme="cyber"] .stat-card:hover{
-    border-color:var(--cy-line2);
-    box-shadow:0 0 30px rgba(34,230,255,.25);
-}
-html[data-theme="cyber"] .stat-number{
-    color:#fff;
-    text-shadow:0 0 12px var(--cy-cyan),0 0 30px rgba(34,230,255,.5);
-    font-family:'JetBrains Mono',monospace;
-}
-html[data-theme="cyber"] .stat-plus{
-    color:var(--cy-yellow);
-    text-shadow:0 0 12px var(--cy-yellow);
-}
-html[data-theme="cyber"] .stat-label{
-    color:var(--cy-cyan);
-    letter-spacing:.12em;
-}
-html[data-theme="cyber"] .stat-sub{color:var(--cy-dim)}
-
-/* ---------- Графики ---------- */
-html[data-theme="cyber"] .chart-box{
-    background:rgba(5,10,15,.7);
-    border:1px solid var(--cy-line);
-    border-radius:0;
-    box-shadow:inset 0 0 30px rgba(34,230,255,.05);
-}
-html[data-theme="cyber"] .skills-title{
-    color:#fff;
-    text-shadow:0 0 10px rgba(34,230,255,.45);
-}
-html[data-theme="cyber"] .chart-subtitle{color:var(--cy-dim)}
-html[data-theme="cyber"] .chart-axis-line{stroke:rgba(34,230,255,.15)}
-html[data-theme="cyber"] .chart-axis-main{stroke:rgba(34,230,255,.5)}
-html[data-theme="cyber"] .chart-label{fill:var(--cy-dim)}
-html[data-theme="cyber"] .chart-value-label{fill:#fff;filter:drop-shadow(0 0 6px var(--cy-cyan))}
-html[data-theme="cyber"] .bar-rect{
-    fill:rgba(34,230,255,.40);
-    stroke:var(--cy-cyan);
-    filter:drop-shadow(0 0 8px rgba(34,230,255,.5));
-}
-html[data-theme="cyber"] .bar-rect:hover{fill:rgba(255,45,138,.55);stroke:var(--cy-magenta)}
-html[data-theme="cyber"] .line-path{
-    stroke:var(--cy-yellow);
-    filter:drop-shadow(0 0 8px var(--cy-yellow));
-}
-html[data-theme="cyber"] .line-dot{
-    fill:var(--cy-yellow);
-    stroke:#000;
-    filter:drop-shadow(0 0 6px var(--cy-yellow));
-}
-
-/* ---------- Новости ---------- */
-html[data-theme="cyber"] .news-item{
-    background:rgba(34,230,255,.03);
-    border:1px solid var(--cy-line);
-    border-left:3px solid var(--cy-yellow);
-    border-radius:0;
-}
-html[data-theme="cyber"] .news-item:hover{
-    background:rgba(34,230,255,.06);
-    border-color:var(--cy-cyan);
-    box-shadow:0 0 24px rgba(34,230,255,.20);
-}
-html[data-theme="cyber"] .news-text{color:var(--cy-text)}
-html[data-theme="cyber"] .news-label,
-html[data-theme="cyber"] .news-link{color:var(--cy-yellow)}
-html[data-theme="cyber"] .news-date{color:var(--cy-dim)}
-
-/* ---------- Соцсети ---------- */
-html[data-theme="cyber"] .social-link{
-    background:rgba(34,230,255,.03);
-    color:var(--cy-cyan);
-    border:1px solid var(--cy-line);
-    border-radius:0;
-    font-family:'JetBrains Mono',monospace;
-    letter-spacing:.08em;
-    text-transform:uppercase;
-    font-size:.74rem;
-    clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
-}
-html[data-theme="cyber"] .social-link:hover{
-    background:var(--cy-cyan);
-    color:#000;
-    border-color:var(--cy-cyan);
-    box-shadow:0 0 26px var(--cy-cyan);
-}
-html[data-theme="cyber"] .social-link .social-icon-img{
-    filter:brightness(0) invert(1) opacity(.8);
-}
-html[data-theme="cyber"] .social-link:hover .social-icon-img{
-    filter:brightness(0) opacity(1);
-}
-html[data-theme="cyber"] .email-link{
-    color:var(--cy-yellow);
-    border:1px solid var(--cy-line);
-    border-radius:0;
-    font-family:'JetBrains Mono',monospace;
-}
-html[data-theme="cyber"] .email-link:hover{
-    background:var(--cy-yellow);
-    color:#000;
-    box-shadow:0 0 26px rgba(255,230,0,.55);
-}
-
-/* ---------- Донат ---------- */
-html[data-theme="cyber"] .donate-button{
-    background:transparent;
-    color:var(--cy-yellow);
-    border:1px solid var(--cy-yellow);
-    border-radius:0;
-    clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
-    box-shadow:0 0 26px rgba(255,230,0,.30),inset 0 0 20px rgba(255,230,0,.06);
-    text-shadow:0 0 10px rgba(255,230,0,.55);
-}
-html[data-theme="cyber"] .donate-button:hover{
-    background:var(--cy-yellow);
-    color:#000;
-    text-shadow:none;
-    box-shadow:0 0 44px rgba(255,230,0,.6);
-}
-html[data-theme="cyber"] .donate-button .donate-led{
-    background:var(--cy-red);
-    box-shadow:0 0 10px var(--cy-red);
-}
-
-/* ---------- Подвал ---------- */
-html[data-theme="cyber"] footer{
-    background:linear-gradient(180deg,var(--cy-bg2) 0%,#05070a 100%);
-    border-top:1px solid var(--cy-line);
-    color:var(--cy-dim);
-    position:relative;
-    z-index:2;
-}
-html[data-theme="cyber"] footer a{color:var(--cy-cyan)}
-html[data-theme="cyber"] footer a:hover{
-    color:var(--cy-yellow);
-    text-shadow:0 0 12px var(--cy-yellow);
-}
-
-html[data-theme="cyber"] ::selection{
-    background:rgba(34,230,255,.30);
-    color:#fff;
-}
-
-/* ============================================================
-   ЭФФЕКТЫ (cyber.js)
-   ============================================================ */
-
-html[data-theme="cyber"] .cy-scanline{
-    position:fixed;left:0;right:0;height:2px;z-index:9997;pointer-events:none;
-    background:linear-gradient(90deg,transparent,var(--cy-cyan),transparent);
-    box-shadow:0 0 22px var(--cy-cyan);
-    animation:cyScan 7s linear infinite;opacity:.5;
-}
-@keyframes cyScan{0%{top:-2%}100%{top:102%}}
-
-html[data-theme="cyber"] .cy-wires{
-    position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;
-}
-html[data-theme="cyber"] .cy-wires svg{width:100%;height:100%}
-html[data-theme="cyber"] .cy-wires path{
-    fill:none;stroke:var(--cy-cyan);stroke-width:1;
-    stroke-dasharray:6 8;animation:cyWire 6s linear infinite;
-    filter:drop-shadow(0 0 4px var(--cy-cyan));
-}
-@keyframes cyWire{to{stroke-dashoffset:-56}}
-
-html[data-theme="cyber"] .cy-hud{
-    position:fixed;inset:0;z-index:100;pointer-events:none;
-}
-html[data-theme="cyber"] .cy-hud i{
-    position:absolute;width:56px;height:56px;
-    border:2px solid var(--cy-cyan);opacity:.5;
-}
-html[data-theme="cyber"] .cy-hud i:nth-child(1){top:14px;left:14px;border-right:none;border-bottom:none}
-html[data-theme="cyber"] .cy-hud i:nth-child(2){top:14px;right:14px;border-left:none;border-bottom:none}
-html[data-theme="cyber"] .cy-hud i:nth-child(3){bottom:14px;left:14px;border-right:none;border-top:none}
-html[data-theme="cyber"] .cy-hud i:nth-child(4){bottom:14px;right:14px;border-left:none;border-top:none}
-
-html[data-theme="cyber"] .cy-topbar{
-    position:fixed;top:0;left:0;right:0;z-index:1001;
-    display:flex;justify-content:space-between;align-items:center;
-    padding:10px 26px;font-size:10px;letter-spacing:.22em;
-    text-transform:uppercase;color:var(--cy-cyan);
-    background:linear-gradient(180deg,rgba(7,11,16,.92),transparent);
-    font-family:'JetBrains Mono',monospace;pointer-events:none;
-}
-html[data-theme="cyber"] .cy-topbar .cy-blink{animation:cyBlink 1s steps(2) infinite}
-@keyframes cyBlink{50%{opacity:0}}
-
-html[data-theme="cyber"] .cy-glitch{position:relative;display:inline-block}
-html[data-theme="cyber"] .cy-glitch::before,
-html[data-theme="cyber"] .cy-glitch::after{
-    content:attr(data-text);position:absolute;left:0;top:0;width:100%;overflow:hidden;
-    pointer-events:none;
-}
-html[data-theme="cyber"] .cy-glitch::before{
-    color:var(--cy-magenta);clip-path:inset(0 0 60% 0);
-    animation:cyGlitchTop 2.6s infinite;
-}
-html[data-theme="cyber"] .cy-glitch::after{
-    color:var(--cy-cyan);clip-path:inset(60% 0 0 0);
-    animation:cyGlitchBot 2.6s infinite;
-}
-@keyframes cyGlitchTop{
-    0%,88%,100%{transform:translate(0)}
-    90%{transform:translate(-4px,-2px)}
-    94%{transform:translate(3px,1px)}
-}
-@keyframes cyGlitchBot{
-    0%,88%,100%{transform:translate(0)}
-    92%{transform:translate(4px,2px)}
-    96%{transform:translate(-3px,-1px)}
-}
-
-html[data-theme="cyber"] .section .cy-holo{
-    content:"";position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(115deg,transparent 30%,rgba(34,230,255,.06) 45%,transparent 60%);
-    background-size:220% 100%;
-    animation:cyHolo 6s linear infinite;
-    border-radius:inherit;
-    z-index:1;
-}
-@keyframes cyHolo{0%{background-position:200% 0}100%{background-position:-100% 0}}
-
-html[data-theme="cyber"] .cy-hack{
-    position:fixed;inset:0;z-index:10000;pointer-events:none;
-    display:flex;align-items:center;justify-content:center;
-    background:rgba(5,7,10,.78);opacity:0;transition:.2s;
-    font-family:'JetBrains Mono',monospace;
-    font-size:clamp(18px,5vw,44px);letter-spacing:.3em;
-    color:var(--cy-red);text-shadow:0 0 22px var(--cy-red);
-}
-html[data-theme="cyber"] .cy-hack.on{opacity:1}
-
-html[data-theme="cyber"] .cy-preload{
-    position:fixed;inset:0;z-index:10001;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    background:rgba(5,7,10,.92);
-    color:var(--cy-red);
-    font-family:'JetBrains Mono',monospace;
-    letter-spacing:.3em;
-    text-transform:uppercase;
-    transition:opacity .4s ease;
-}
-html[data-theme="cyber"] .cy-preload.hide{opacity:0;pointer-events:none}
-html[data-theme="cyber"] .cy-preload .cy-preload-text{
-    font-size:clamp(16px,4vw,32px);
-    text-shadow:0 0 22px var(--cy-red);
-    animation:cyBlink 1s steps(2) infinite;
-}
-html[data-theme="cyber"] .cy-preload .cy-preload-bar{
-    margin-top:18px;width:min(360px,70vw);height:4px;
-    background:rgba(255,59,59,.15);position:relative;overflow:hidden;
-}
-html[data-theme="cyber"] .cy-preload .cy-preload-bar i{
-    position:absolute;left:0;top:0;height:100%;width:0;
-    background:var(--cy-red);
-    box-shadow:0 0 14px var(--cy-red);
-    animation:cyPreloadBar 1.2s ease-out forwards;
-}
-@keyframes cyPreloadBar{to{width:100%}}
-
-@media (max-width: 600px){
-    html[data-theme="cyber"] .cy-topbar{font-size:8px;padding:8px 14px}
-    html[data-theme="cyber"] .cy-hud i{width:34px;height:34px}
-    html[data-theme="cyber"] .section h1::after,
-    html[data-theme="cyber"] .section h2::after{display:none}
-}
-
-/* ============================================================
-   ITFLYMODE — CYBER v3 (вкладки, HUD, скобки, статусы)
-   Только под html[data-theme="cyber"].
-   ============================================================ */
-
-/* ---------- Навигация: вкладки со скошенными краями ---------- */
+/* ---------- 05. НАВИГАЦИЯ ---------- */
 html[data-theme="cyber"] nav{
     display:flex;
     justify-content:center;
@@ -734,7 +258,12 @@ html[data-theme="cyber"] nav{
     flex-wrap:wrap;
     padding:10px 12px;
     background:rgba(7,11,16,.92);
+    -webkit-backdrop-filter:blur(18px) saturate(160%);
+            backdrop-filter:blur(18px) saturate(160%);
     border-bottom:1px solid var(--cy-line);
+    box-shadow:0 0 30px rgba(34,230,255,.06);
+    position:relative;
+    z-index:2;
 }
 html[data-theme="cyber"] nav a{
     position:relative;
@@ -786,7 +315,6 @@ html[data-theme="cyber"] nav a:hover{
         0 0 10px var(--cy-cyan);
 }
 html[data-theme="cyber"] nav a:hover::before{opacity:1;color:var(--cy-cyan)}
-/* активная вкладка: жёлтая подсветка + полоска снизу */
 html[data-theme="cyber"] nav a.active,
 html[data-theme="cyber"] nav a[aria-current="page"]{
     color:#000;
@@ -799,13 +327,58 @@ html[data-theme="cyber"] nav a.active::before,
 html[data-theme="cyber"] nav a[aria-current="page"]::before{color:#000;opacity:1}
 html[data-theme="cyber"] nav a.active::after,
 html[data-theme="cyber"] nav a[aria-current="page"]::after{opacity:1}
+html[data-theme="cyber"] nav.scrolled{
+    background:rgba(7,11,16,.97);
+    box-shadow:0 6px 30px rgba(34,230,255,.10);
+}
 
-/* ---------- Секции: внутренняя рамка + уголки-скобки ---------- */
+/* ---------- 06. СЕКЦИИ ---------- */
 html[data-theme="cyber"] .section{
+    background:var(--cy-panel);
+    border:1px solid var(--cy-line);
+    border-radius:0;
+    box-shadow:
+        inset 0 0 40px rgba(34,230,255,.05),
+        0 0 24px rgba(34,230,255,.08);
+    clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));
     outline:1px solid rgba(34,230,255,.12);
     outline-offset:-8px;
+    position:relative;
+    overflow:hidden;
+    z-index:2;
 }
-/* уголки-скобки через background-градиенты */
+html[data-theme="cyber"] .section::before{
+    content:"";
+    position:absolute;top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,
+        rgba(255,59,59,.10) 0%,
+        #7a1a1a 20%,
+        #ff3b3b 45%,
+        #ff1a1a 50%,
+        #ff3b3b 55%,
+        #7a1a1a 80%,
+        rgba(255,59,59,.10) 100%
+    );
+    box-shadow:0 0 12px rgba(255,59,59,.55);
+    z-index:3;
+}
+html[data-theme="cyber"] .section::after{
+    content:"";
+    position:absolute;top:0;right:0;
+    width:18px;height:18px;
+    background:linear-gradient(135deg,transparent 50%,var(--cy-red) 50%);
+    opacity:.95;
+    z-index:3;
+    pointer-events:none;
+}
+html[data-theme="cyber"] .section:hover{
+    border-color:var(--cy-line2);
+    box-shadow:
+        inset 0 0 50px rgba(34,230,255,.08),
+        0 0 40px rgba(34,230,255,.22);
+}
+html[data-theme="cyber"] .section > *{position:relative;z-index:2}
+
 html[data-theme="cyber"] .section > .cy-brackets{
     position:absolute;
     inset:8px;
@@ -823,12 +396,31 @@ html[data-theme="cyber"] .section > .cy-brackets{
     opacity:.75;
 }
 
-/* ---------- Заголовки секций: жёлтая полоса + техно-подпись ---------- */
+html[data-theme="cyber"] .section .cy-scan{
+    position:absolute;left:0;right:0;height:1px;
+    background:linear-gradient(90deg,transparent,var(--cy-cyan),transparent);
+    box-shadow:0 0 12px var(--cy-cyan);
+    opacity:.3;
+    animation:cyPanelScan 6s linear infinite;
+    pointer-events:none;z-index:1;
+}
+@keyframes cyPanelScan{0%{top:0}100%{top:100%}}
+html[data-theme="cyber"] .section .cy-holo{
+    position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(115deg,transparent 30%,rgba(34,230,255,.06) 45%,transparent 60%);
+    background-size:220% 100%;
+    animation:cyHolo 6s linear infinite;
+    border-radius:inherit;
+    z-index:1;
+}
+@keyframes cyHolo{0%{background-position:200% 0}100%{background-position:-100% 0}}
+
 html[data-theme="cyber"] .section h1,
 html[data-theme="cyber"] .section h2{
     position:relative;
     padding-left:22px;
     padding-bottom:14px;
+    color:#ffecec;
 }
 html[data-theme="cyber"] .section h1::before,
 html[data-theme="cyber"] .section h2::before{
@@ -836,8 +428,11 @@ html[data-theme="cyber"] .section h2::before{
     position:absolute;
     left:0; top:6px; bottom:22px;
     width:4px;
-    background:var(--cy-yellow);
-    box-shadow:0 0 12px var(--cy-yellow);
+    background:var(--cy-red);
+    box-shadow:0 0 10px var(--cy-red);
+    border-radius:0;
+    opacity:1;transform:scaleY(1);
+    animation:none;
 }
 html[data-theme="cyber"] .section h1::after,
 html[data-theme="cyber"] .section h2::after{
@@ -850,33 +445,249 @@ html[data-theme="cyber"] .section h2::after{
     font-size:.58rem;
     letter-spacing:.22em;
     text-transform:uppercase;
-    color:var(--cy-dim);
-    opacity:.85;
-    text-shadow:none;
+    color:var(--cy-red);
+    opacity:.75;
+    text-shadow:0 0 10px var(--cy-red);
     white-space:nowrap;
 }
 
-/* ---------- Карточки: серийник, статус, двойной контур ---------- */
+/* Текстовые плашки .section > p */
+html[data-theme="cyber"] .section:not(.centered) > p{
+    background:rgba(34,230,255,.05);
+    border-left:2px solid var(--cy-cyan);
+    color:#d9f6ff;
+    border-radius:0;
+    font-family:'JetBrains Mono',monospace;
+    font-size:.84rem;
+    letter-spacing:.01em;
+    position:relative;
+    padding-left:26px;
+    padding-right:28px;
+    overflow:hidden;
+    clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%);
+}
+html[data-theme="cyber"] .section:not(.centered) > p::before{
+    content:"▸";
+    position:absolute;
+    left:10px;
+    top:50%;
+    transform:translateY(-50%);
+    color:var(--cy-yellow);
+    background:none;
+    box-shadow:none;
+    border-radius:0;
+    font-size:.8rem;
+    width:auto;height:auto;
+    margin:0;
+    z-index:2;
+}
+/* Белая диагональная фаска строго в правом верхнем углу */
+html[data-theme="cyber"] .section:not(.centered) > p::after,
+html[data-theme="cyber"] .section > p::after{
+    content:"" !important;
+    position:absolute !important;
+    inset:auto !important;
+    top:0 !important;
+    right:0 !important;
+    bottom:auto !important;
+    left:auto !important;
+    width:16px !important;
+    height:16px !important;
+    background:linear-gradient(45deg,
+        transparent 40%,
+        #ffffff 40%,
+        #ffffff 55%,
+        transparent 55%
+    ) !important;
+    filter:drop-shadow(0 0 3px var(--cy-cyan)) !important;
+    transform:none !important;
+    transition:none !important;
+    pointer-events:none !important;
+    z-index:3 !important;
+    display:block !important;
+}
+
+html[data-theme="cyber"] .section.centered > p{
+    color:#d9f6ff;
+    padding-left:0;
+    padding-right:0;
+    border-left:none;
+    background:transparent;
+    clip-path:none;
+}
+html[data-theme="cyber"] .section.centered > p::before,
+html[data-theme="cyber"] .section.centered > p::after{
+    display:none !important;
+    content:none !important;
+}
+
+/* ---------- 07. КНОПКИ И ФИЛЬТРЫ ---------- */
+html[data-theme="cyber"] .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:rgba(34,230,255,.05);
+    color:var(--cy-cyan);
+    border:1px solid var(--cy-cyan);
+    border-radius:0;
+    font-family:'JetBrains Mono',monospace;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    font-size:.72rem;
+    position:relative;
+    overflow:hidden;
+    clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+    transition:.18s;
+}
+html[data-theme="cyber"] .btn::before{
+    content:"◆";
+    position:static;
+    width:auto;height:auto;
+    background:none;
+    box-shadow:none;
+    opacity:.8;
+    font-size:.62rem;
+    color:currentColor;
+    transition:none;
+}
+html[data-theme="cyber"] .btn::after{
+    content:"";
+    position:absolute;
+    top:0;left:-100%;
+    width:60%;height:100%;
+    background:linear-gradient(90deg,transparent,rgba(34,230,255,.35),transparent);
+    transition:.4s;
+}
+html[data-theme="cyber"] .btn:hover{
+    background:var(--cy-cyan);
+    color:#000;
+    border-color:var(--cy-cyan);
+    box-shadow:0 0 26px var(--cy-cyan),inset 0 0 18px rgba(0,0,0,.4);
+    transform:translateX(4px);
+}
+html[data-theme="cyber"] .btn:hover::after{left:140%}
+
+html[data-theme="cyber"] .category-menu a,
+html[data-theme="cyber"] .shop-categories button{
+    background:rgba(34,230,255,.04);
+    color:var(--cy-dim);
+    border:1px solid var(--cy-line);
+    border-radius:0;
+    box-shadow:none;
+    font-family:'JetBrains Mono',monospace;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    font-size:.7rem;
+    padding:10px 18px;
+    position:relative;
+    clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
+    transition:.2s;
+}
+html[data-theme="cyber"] .category-menu a::before,
+html[data-theme="cyber"] .shop-categories button::before{
+    content:"";
+    position:absolute;
+    left:6px;top:50%;
+    width:4px;height:4px;
+    background:var(--cy-dim);
+    transform:translateY(-50%) rotate(45deg);
+    transition:.2s;
+}
+html[data-theme="cyber"] .category-menu a:hover,
+html[data-theme="cyber"] .shop-categories button:hover{
+    color:var(--cy-cyan);
+    border-color:var(--cy-cyan);
+    box-shadow:0 0 18px rgba(34,230,255,.30);
+}
+html[data-theme="cyber"] .category-menu a:hover::before,
+html[data-theme="cyber"] .shop-categories button:hover::before{background:var(--cy-cyan)}
+html[data-theme="cyber"] .category-menu a.active,
+html[data-theme="cyber"] .shop-categories button.active{
+    background:var(--cy-yellow);
+    color:#000;
+    border-color:var(--cy-yellow);
+    box-shadow:0 0 22px rgba(255,230,0,.45);
+    font-weight:700;
+}
+html[data-theme="cyber"] .category-menu a.active::before,
+html[data-theme="cyber"] .shop-categories button.active::before{background:#000}
+html[data-theme="cyber"] .category-menu a.active::after,
+html[data-theme="cyber"] .shop-categories button.active::after{
+    content:"";
+    position:absolute;
+    left:10px; right:10px; bottom:4px;
+    height:2px;
+    background:#000;
+    opacity:.55;
+}
+
+/* ---------- 08. КАРТОЧКИ ---------- */
 html[data-theme="cyber"] .project-card,
 html[data-theme="cyber"] .product-card,
 html[data-theme="cyber"] .article-card{
-    /* тонкая рамка + внутреннее свечение вместо тяжёлой тени */
+    position:relative;
+    background:var(--cy-panel);
+    border:1px solid var(--cy-line);
+    border-radius:0;
     box-shadow:
         inset 0 0 0 1px rgba(34,230,255,.16),
         inset 0 0 22px rgba(34,230,255,.06);
+    clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));
+    transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+html[data-theme="cyber"] .project-card::before,
+html[data-theme="cyber"] .product-card::before,
+html[data-theme="cyber"] .article-card::before{
+    content:"";
+    position:absolute;top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,
+        rgba(34,230,255,.15),
+        var(--cy-cyan),
+        rgba(34,230,255,.15)
+    );
+    box-shadow:0 0 10px rgba(34,230,255,.55);
+    z-index:3;
+}
+html[data-theme="cyber"] .project-card::after,
+html[data-theme="cyber"] .product-card::after,
+html[data-theme="cyber"] .article-card::after{
+    content:"";
+    position:absolute;top:0;right:0;
+    width:18px;height:18px;
+    background:linear-gradient(135deg,transparent 50%,var(--cy-cyan) 50%);
+    opacity:.85;
+    z-index:3;
+    pointer-events:none;
 }
 html[data-theme="cyber"] .project-card:hover,
 html[data-theme="cyber"] .product-card:hover,
 html[data-theme="cyber"] .article-card:hover{
+    transform:translateY(-5px);
+    border-color:var(--cy-line2);
     box-shadow:
         inset 0 0 0 1px var(--cy-cyan),
         inset 0 0 28px rgba(34,230,255,.14),
         0 0 18px rgba(34,230,255,.22);
 }
-/* двойной контур вокруг изображения */
+html[data-theme="cyber"] .product-card:has(.product-badge.instock)::before{
+    background:linear-gradient(90deg,rgba(255,230,0,.15),var(--cy-yellow),rgba(255,230,0,.15));
+    box-shadow:0 0 10px rgba(255,230,0,.6);
+}
+html[data-theme="cyber"] .product-card:has(.product-badge.out)::before{
+    background:linear-gradient(90deg,rgba(255,59,59,.15),var(--cy-red),rgba(255,59,59,.15));
+    box-shadow:0 0 10px rgba(255,59,59,.6);
+}
+html[data-theme="cyber"] .product-card:has(.product-badge.service)::before{
+    background:linear-gradient(90deg,rgba(255,230,0,.15),var(--cy-yellow),rgba(255,230,0,.15));
+    box-shadow:0 0 10px rgba(255,230,0,.6);
+}
+
 html[data-theme="cyber"] .project-card img,
 html[data-theme="cyber"] .product-card img,
 html[data-theme="cyber"] .article-card img{
+    background:#050a0f;
+    filter:contrast(1.08) saturate(1.1) hue-rotate(-8deg);
+    border-bottom:1px solid var(--cy-line);
     outline:1px solid rgba(255,45,138,.45);
     outline-offset:-3px;
 }
@@ -885,7 +696,76 @@ html[data-theme="cyber"] .product-card:hover img,
 html[data-theme="cyber"] .article-card:hover img{
     outline-color:var(--cy-cyan);
 }
-/* серийный номер */
+html[data-theme="cyber"] .project-info h3,
+html[data-theme="cyber"] .product-info h3,
+html[data-theme="cyber"] .article-info h3{
+    color:#fff;
+    text-shadow:0 0 8px rgba(34,230,255,.45);
+}
+html[data-theme="cyber"] .project-info p,
+html[data-theme="cyber"] .product-info p,
+html[data-theme="cyber"] .article-info p,
+html[data-theme="cyber"] .project-card.appear .project-info p,
+html[data-theme="cyber"] .product-card.appear .product-info p{
+    color:#d9f6ff !important;
+    font-family:'JetBrains Mono',monospace;
+    font-size:.72rem;
+    background-image:linear-gradient(rgba(34,230,255,.07),rgba(34,230,255,.07)) !important;
+    text-shadow:0 0 6px rgba(34,230,255,.18);
+}
+html[data-theme="cyber"] .project-info p::before,
+html[data-theme="cyber"] .product-info p::before{
+    background-color:var(--cy-cyan);
+    box-shadow:0 0 10px var(--cy-cyan);
+}
+html[data-theme="cyber"] .project-card .project-info,
+html[data-theme="cyber"] .product-card .product-info,
+html[data-theme="cyber"] .article-card .article-info{
+    padding-bottom:28px;
+}
+html[data-theme="cyber"] .product-price{
+    color:var(--cy-yellow);
+    text-shadow:0 0 12px rgba(255,230,0,.55);
+}
+
+html[data-theme="cyber"] .product-badge,
+html[data-theme="cyber"] .product-badge.instock,
+html[data-theme="cyber"] .product-badge.out,
+html[data-theme="cyber"] .product-badge.service{
+    border-radius:0 !important;
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%) !important;
+    padding:6px 12px 7px;
+    line-height:1;
+    text-align:center;
+    top:10px;
+    right:10px;
+    letter-spacing:.12em;
+    font-family:'JetBrains Mono',monospace;
+    font-size:.58rem;
+    text-transform:uppercase;
+    box-shadow:0 0 10px rgba(34,230,255,.35);
+    transition:transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+html[data-theme="cyber"] .product-badge.instock{
+    background:rgba(0,0,0,.82);
+    color:var(--cy-yellow);
+    border:1px solid var(--cy-yellow);
+}
+html[data-theme="cyber"] .product-badge.out{
+    background:rgba(0,0,0,.82);
+    color:var(--cy-dim);
+    border:1px solid var(--cy-dim);
+}
+html[data-theme="cyber"] .product-badge.service{
+    background:var(--cy-yellow) !important;
+    color:#000 !important;
+    border:1px solid var(--cy-yellow) !important;
+    box-shadow:0 0 14px rgba(255,230,0,.55) !important;
+}
+html[data-theme="cyber"] .product-card:hover .product-badge{
+    transform:scale(1.04);
+}
+
 html[data-theme="cyber"] .cy-sn{
     position:absolute;
     left:10px; bottom:8px;
@@ -896,7 +776,6 @@ html[data-theme="cyber"] .cy-sn{
     pointer-events:none;
     z-index:3;
 }
-/* полоса статуса */
 html[data-theme="cyber"] .cy-status{
     position:absolute;
     left:0; right:0; bottom:0;
@@ -929,273 +808,429 @@ html[data-theme="cyber"] .cy-status[data-state="test"]{
     background:var(--cy-yellow);
     color:#000;
 }
-/* карточка: чтобы статус не перекрывал кнопку */
-html[data-theme="cyber"] .project-card .project-info,
-html[data-theme="cyber"] .product-card .product-info,
-html[data-theme="cyber"] .article-card .article-info{
-    padding-bottom:28px;
-}
 
-/* ---------- Кнопки: ромб-иконка слева ---------- */
-html[data-theme="cyber"] .btn{
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
-}
-html[data-theme="cyber"] .btn::after{
-    content:"";
-}
-html[data-theme="cyber"] .btn > .cy-diamond,
-html[data-theme="cyber"] .btn::first-letter{ }
-html[data-theme="cyber"] .btn:not(.cy-with-icon)::before{
-    content:"◆";
-    position:static;
-    left:auto; top:auto;
-    width:auto; height:auto;
-    background:none;
-    box-shadow:none;
-    opacity:.8;
-    font-size:.62rem;
-    color:currentColor;
-    transition:none;
-}
-html[data-theme="cyber"] .btn:hover:not(.cy-with-icon)::before{
-    content:"◆";
-    position:static;
-    width:auto; height:auto;
-    background:none;
-    left:auto;
-}
-html[data-theme="cyber"] .btn:hover{
-    background:var(--cy-cyan);
-    color:#000;
-    border-color:var(--cy-cyan);
-}
-
-/* ---------- Фильтры: активная жёлтая с полоской снизу ---------- */
-html[data-theme="cyber"] .category-menu a,
-html[data-theme="cyber"] .shop-categories button{
+/* ---------- 09. СТАТИСТИКА И ГРАФИКИ ---------- */
+html[data-theme="cyber"] .stat-card{
+    background:var(--cy-panel);
+    border:1px solid var(--cy-line);
+    border-radius:0;
+    clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%) !important;
     position:relative;
 }
-html[data-theme="cyber"] .category-menu a.active::after,
-html[data-theme="cyber"] .shop-categories button.active::after{
+html[data-theme="cyber"] .stat-card:hover{
+    border-color:var(--cy-line2);
+    box-shadow:0 0 30px rgba(34,230,255,.25);
+}
+html[data-theme="cyber"] .stat-number{
+    color:#fff;
+    text-shadow:0 0 12px var(--cy-cyan),0 0 30px rgba(34,230,255,.5);
+    font-family:'JetBrains Mono',monospace;
+}
+html[data-theme="cyber"] .stat-plus{
+    color:var(--cy-yellow);
+    text-shadow:0 0 12px var(--cy-yellow);
+}
+html[data-theme="cyber"] .stat-label{
+    color:var(--cy-cyan);
+    letter-spacing:.12em;
+}
+html[data-theme="cyber"] .stat-sub{color:var(--cy-dim)}
+
+html[data-theme="cyber"] .chart-box{
+    background:rgba(5,10,15,.7);
+    border:1px solid var(--cy-line);
+    border-radius:0;
+    box-shadow:inset 0 0 30px rgba(34,230,255,.05);
+    clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%) !important;
+    position:relative;
+}
+html[data-theme="cyber"] .skills-title{
+    color:#fff;
+    text-shadow:0 0 10px rgba(34,230,255,.45);
+}
+html[data-theme="cyber"] .chart-subtitle{color:var(--cy-dim)}
+html[data-theme="cyber"] .chart-axis-line{stroke:rgba(34,230,255,.15)}
+html[data-theme="cyber"] .chart-axis-main{stroke:rgba(34,230,255,.5)}
+html[data-theme="cyber"] .chart-label{fill:var(--cy-dim)}
+html[data-theme="cyber"] .chart-value-label{fill:#fff;filter:drop-shadow(0 0 6px var(--cy-cyan))}
+html[data-theme="cyber"] .bar-rect{
+    fill:rgba(34,230,255,.40);
+    stroke:var(--cy-cyan);
+    filter:drop-shadow(0 0 8px rgba(34,230,255,.5));
+}
+html[data-theme="cyber"] .bar-rect:hover{fill:rgba(255,45,138,.55);stroke:var(--cy-magenta)}
+html[data-theme="cyber"] .line-path{
+    stroke:var(--cy-yellow);
+    filter:drop-shadow(0 0 8px var(--cy-yellow));
+}
+html[data-theme="cyber"] .line-dot{
+    fill:var(--cy-yellow);
+    stroke:#000;
+    filter:drop-shadow(0 0 6px var(--cy-yellow));
+}
+
+/* ---------- 10. ЭКРАН ВЗЛОМА ---------- */
+html[data-theme="cyber"] .cy-terminal{
+    position:relative;
+    width:100%;
+    max-width:900px;
+    margin:26px auto 0;
+    padding:22px 32px 28px 28px;
+    background:
+        linear-gradient(135deg, rgba(255,59,59,.07) 0%, transparent 45%),
+        repeating-linear-gradient(90deg, rgba(255,59,59,.025) 0 1px, transparent 1px 24px),
+        repeating-linear-gradient(0deg, rgba(255,59,59,.025) 0 1px, transparent 1px 24px),
+        linear-gradient(180deg, rgba(20,6,8,.94) 0%, rgba(8,4,6,.97) 100%);
+    border:1px solid rgba(255,59,59,.4);
+    clip-path:polygon(
+        0 0,
+        calc(100% - 34px) 0,
+        100% 34px,
+        100% calc(100% - 86px),
+        calc(100% - 16px) calc(100% - 70px),
+        calc(100% - 16px) calc(100% - 26px),
+        calc(100% - 4px) calc(100% - 14px),
+        calc(100% - 4px) calc(100% - 0px),
+        calc(100% - 150px) 100%,
+        calc(100% - 138px) calc(100% - 12px),
+        calc(100% - 96px) calc(100% - 12px),
+        calc(100% - 84px) 100%,
+        96px 100%,
+        82px calc(100% - 14px),
+        34px calc(100% - 14px),
+        18px calc(100% - 26px),
+        0 calc(100% - 26px)
+    ) !important;
+    filter:drop-shadow(0 0 12px rgba(255,59,59,.28));
+    font-family:'JetBrains Mono','Consolas',monospace;
+    overflow:hidden;
+    z-index:2;
+}
+html[data-theme="cyber"] .cy-terminal::before{
     content:"";
     position:absolute;
-    left:10px; right:10px; bottom:4px;
+    top:0; left:0; right:0;
     height:2px;
-    background:#000;
-    opacity:.55;
+    background:linear-gradient(90deg,var(--cy-red),#ff7a1a 45%,var(--cy-red) 80%,transparent);
+    box-shadow:0 0 12px rgba(255,59,59,.85);
+    z-index:3;
 }
-
-/* ---------- Донат: жёлтая с чёрным текстом + пульсация ---------- */
-html[data-theme="cyber"] .donate-button{
-    background:var(--cy-yellow);
-    color:#000;
-    border-color:var(--cy-yellow);
-    text-shadow:none;
-    animation:cyDonatePulse 2.2s ease-in-out infinite;
-}
-html[data-theme="cyber"] .donate-button:hover{
-    background:#fff;
-    color:#000;
-    border-color:#fff;
-    animation-play-state:paused;
-}
-@keyframes cyDonatePulse{
-    0%,100%{box-shadow:0 0 18px rgba(255,230,0,.35),inset 0 0 16px rgba(0,0,0,.08)}
-    50%{box-shadow:0 0 30px rgba(255,230,0,.6),inset 0 0 16px rgba(0,0,0,.08)}
-}
-
-/* ---------- Прелоадер: HUD-линии сверху/снизу ---------- */
-html[data-theme="cyber"] .cy-preload{
-    justify-content:center;
-}
-html[data-theme="cyber"] .cy-preload::before,
-html[data-theme="cyber"] .cy-preload::after{
+html[data-theme="cyber"] .cy-terminal::after{
     content:"";
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    background:repeating-linear-gradient(0deg,rgba(255,59,59,.04) 0 1px,transparent 1px 3px);
+    z-index:1;
+}
+html[data-theme="cyber"] .cy-term-corner{
+    position:absolute;
+    width:auto; height:auto;
+    border:none;
+    z-index:4;
+    pointer-events:none;
+}
+html[data-theme="cyber"] .cy-term-corner.tl{
+    top:14px; left:16px;
+    width:34px; height:18px;
+    background:
+        radial-gradient(circle 4px at 4px 4px, #fff 98%, transparent 100%),
+        radial-gradient(circle 4px at 14px 4px, var(--cy-red) 98%, transparent 100%),
+        radial-gradient(circle 4px at 4px 14px, var(--cy-magenta) 98%, transparent 100%),
+        radial-gradient(circle 4px at 14px 14px, var(--cy-yellow) 98%, transparent 100%);
+    opacity:.9;
+}
+html[data-theme="cyber"] .cy-term-corner.tl::before{
+    display:none !important;
+    content:none !important;
+}
+html[data-theme="cyber"] .cy-term-corner.tr{
+    display:block !important;
+    top:0; right:0;
+    width:34px; height:34px;
+    background:
+        linear-gradient(45deg,
+            transparent 36%,
+            var(--cy-cyan) 36%,
+            var(--cy-cyan) 42%,
+            transparent 42%,
+            transparent 46%,
+            rgba(255,255,255,.9) 46%,
+            rgba(255,255,255,.9) 54%,
+            transparent 54%
+        ) !important;
+    filter:drop-shadow(0 0 6px rgba(34,230,255,.75)) !important;
+    opacity:1 !important;
+}
+html[data-theme="cyber"] .cy-term-corner.tr::before,
+html[data-theme="cyber"] .cy-term-corner.tr::after{
+    display:none !important;
+    content:none !important;
+}
+html[data-theme="cyber"] .cy-term-corner.bl{
+    bottom:28px; left:14px;
+    width:44px; height:12px;
+    border-left:2px solid var(--cy-red);
+    border-bottom:2px solid var(--cy-red);
+    background:repeating-linear-gradient(90deg,rgba(255,59,59,.55) 0 2px,transparent 2px 5px) bottom left / 26px 5px no-repeat;
+    opacity:.85;
+}
+html[data-theme="cyber"] .cy-term-corner.br{
+    display:none !important;
+}
+html[data-theme="cyber"] .cy-term-head{
+    position:relative;
+    z-index:2;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:0 0 10px 46px;
+    margin-bottom:10px;
+    border-bottom:1px solid rgba(255,59,59,.25);
+    font-size:.64rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--cy-red);
+    text-shadow:0 0 8px rgba(255,59,59,.6);
+}
+html[data-theme="cyber"] .cy-term-head .cy-term-dot{
+    display:inline-block;
+    width:7px; height:7px;
+    margin-right:6px;
+    background:var(--cy-red);
+    transform:rotate(45deg);
+    box-shadow:0 0 10px var(--cy-red);
+    animation:cyBlink 1s steps(2) infinite;
+    vertical-align:middle;
+}
+html[data-theme="cyber"] .cy-term-head .cy-term-status{
+    color:var(--cy-cyan);
+    text-shadow:0 0 8px rgba(34,230,255,.55);
+}
+html[data-theme="cyber"] .cy-term-body{
+    position:relative;
+    z-index:2;
+    height:132px;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-end;
+    padding-left:46px;
+    padding-right:30px;
+    font-size:.7rem;
+    line-height:1.55;
+    letter-spacing:.02em;
+}
+html[data-theme="cyber"] .cy-term-line{
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    color:#ff8a8a;
+    text-shadow:0 0 6px rgba(255,59,59,.35);
+    animation:cyTermLineIn .18s ease-out;
+}
+html[data-theme="cyber"] .cy-term-line .cy-cmd{color:var(--cy-cyan);}
+html[data-theme="cyber"] .cy-term-line .cy-ok{color:var(--cy-yellow);}
+html[data-theme="cyber"] .cy-term-line .cy-warn{color:var(--cy-red);font-weight:700;}
+html[data-theme="cyber"] .cy-term-line .cy-dim{color:#8a4a4a;}
+@keyframes cyTermLineIn{
+    from{opacity:0;transform:translateX(-6px)}
+    to{opacity:1;transform:translateX(0)}
+}
+html[data-theme="cyber"] .cy-term-scan{
     position:absolute;
     left:0; right:0;
     height:1px;
-    background:linear-gradient(90deg,transparent,var(--cy-cyan),transparent);
-    box-shadow:0 0 12px var(--cy-cyan);
+    background:linear-gradient(90deg,transparent,var(--cy-red),transparent);
+    box-shadow:0 0 10px var(--cy-red);
     opacity:.6;
-}
-html[data-theme="cyber"] .cy-preload::before{top:22%}
-html[data-theme="cyber"] .cy-preload::after{bottom:22%}
-
-/* ---------- Глитч лого при наведении (вертикальный сдвиг) ---------- */
-html[data-theme="cyber"] header .logo:hover{
-    animation:cyLogoGlitch .4s steps(2) infinite;
-}
-@keyframes cyLogoGlitch{
-    0%,100%{transform:translate(0,0)}
-    25%{transform:translate(0,-2px)}
-    50%{transform:translate(0,2px)}
-    75%{transform:translate(0,-1px)}
-}
-
-/* ---------- Вспышка цианом при взломе ---------- */
-html[data-theme="cyber"] .cy-flash{
-    position:fixed;
-    inset:0;
-    z-index:10002;
-    pointer-events:none;
-    background:rgba(34,230,255,.18);
-    box-shadow:0 0 80px rgba(34,230,255,.6) inset;
-    opacity:0;
-    transition:opacity .08s ease;
-}
-html[data-theme="cyber"] .cy-flash.on{opacity:1}
-
-/* ---------- HUD-индикатор уровня в шапке ---------- */
-html[data-theme="cyber"] .cy-level{
-    position:absolute;
-    top:44px; right:26px;
-    z-index:1002;
-    font-family:'JetBrains Mono',monospace;
-    font-size:.62rem;
-    letter-spacing:.2em;
-    text-transform:uppercase;
-    color:var(--cy-yellow);
-    text-shadow:0 0 10px rgba(255,230,0,.6);
-    display:flex;
-    align-items:center;
-    gap:8px;
+    z-index:2;
+    animation:cyTermScan 4.5s linear infinite;
     pointer-events:none;
 }
-html[data-theme="cyber"] .cy-level::before{
-    content:"";
-    width:8px; height:8px;
-    background:var(--cy-yellow);
-    transform:rotate(45deg);
-    box-shadow:0 0 10px var(--cy-yellow);
-    animation:cyBlink 1.4s steps(2) infinite;
-}
+@keyframes cyTermScan{0%{top:0}100%{top:100%}}
 
-/* ---------- Мини-панель статуса системы в подвале ---------- */
-html[data-theme="cyber"] .cy-sysstatus{
-    display:block;
-    margin-top:10px;
-    font-family:'JetBrains Mono',monospace;
-    font-size:.58rem;
-    letter-spacing:.16em;
-    text-transform:uppercase;
-    color:var(--cy-dim);
-}
-html[data-theme="cyber"] .cy-sysstatus b{
-    color:var(--cy-cyan);
-    font-weight:600;
-}
-
-/* ---------- Карточки-гексагоны для будущего раздела навыков ---------- */
-html[data-theme="cyber"] .cy-skill{
-    position:relative;
-    width:120px;
-    height:120px;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    gap:6px;
-    background:rgba(13,20,28,.9);
+/* ---------- 11. КОНТАКТЫ, СОЦСЕТИ, ДОНАТ, ПОЧТА ---------- */
+html[data-theme="cyber"] .news-item{
+    background:rgba(34,230,255,.03);
     border:1px solid var(--cy-line);
-    clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
-    font-family:'JetBrains Mono',monospace;
-    font-size:.62rem;
-    letter-spacing:.14em;
-    text-transform:uppercase;
-    color:var(--cy-cyan);
+    border-left:3px solid var(--cy-yellow);
+    border-radius:0;
 }
-html[data-theme="cyber"] .cy-skill b{
-    font-size:1.1rem;
-    color:#fff;
-    text-shadow:0 0 10px var(--cy-cyan);
+html[data-theme="cyber"] .news-item:hover{
+    background:rgba(34,230,255,.06);
+    border-color:var(--cy-cyan);
+    box-shadow:0 0 24px rgba(34,230,255,.20);
 }
-html[data-theme="cyber"] .cy-skill.active{
-    border-color:var(--cy-yellow);
-    color:var(--cy-yellow);
-    box-shadow:inset 0 0 22px rgba(255,230,0,.12);
-}
-html[data-theme="cyber"] .cy-skill::after{
-    content:"";
-    position:absolute;
-    left:50%; top:100%;
-    width:1px; height:18px;
-    background:var(--cy-line);
-}
+html[data-theme="cyber"] .news-text{color:var(--cy-text)}
+html[data-theme="cyber"] .news-label,
+html[data-theme="cyber"] .news-link{color:var(--cy-yellow)}
+html[data-theme="cyber"] .news-date{color:var(--cy-dim)}
 
-/* ============================================================
-   ITFLYMODE — CYBER FIX v4
-   1) красный глитч заголовков
-   2) Хабр — циан/синий
-   3) полоска сверху — красный градиент
-   4) почта — скошенный полигон
-   ============================================================ */
-
-/* ---------- 1. Заголовки: красный глитч ---------- */
-html[data-theme="cyber"] h1,
-html[data-theme="cyber"] h2,
-html[data-theme="cyber"] h3,
-html[data-theme="cyber"] .site-title{
-    color:#fff;
-    text-shadow:
-        0 0 8px rgba(255,59,59,.75),
-        0 0 22px rgba(255,0,0,.45),
-        3px 0 var(--cy-red),
-        -3px 0 #7a1a1a;
+html[data-theme="cyber"] .about-role{
+    color:var(--cy-cyan) !important;
+    text-shadow:0 0 8px rgba(34,230,255,.45);
+    letter-spacing:.2em !important;
+    margin-top:16px !important;
 }
-html[data-theme="cyber"] .section h1::before,
-html[data-theme="cyber"] .section h2::before{
-    background:var(--cy-red);
-    box-shadow:0 0 12px var(--cy-red);
+html[data-theme="cyber"] .about-body p,
+html[data-theme="cyber"] .about-body p.about-first-p,
+html[data-theme="cyber"] .about-body p.about-last-p{
+    color:#d9f6ff !important;
+    font-family:'JetBrains Mono',monospace !important;
+    font-size:.95rem !important;
+    line-height:1.8 !important;
+    letter-spacing:.01em;
+    text-shadow:0 0 6px rgba(34,230,255,.18);
 }
-html[data-theme="cyber"] .section h1::after,
-html[data-theme="cyber"] .section h2::after{
-    color:var(--cy-red);
-    opacity:.75;
-    text-shadow:0 0 10px var(--cy-red);
-}
-/* тонкая полоска под заголовком (header-line) — тоже красная */
-html[data-theme="cyber"] .header-line{
-    background:var(--cy-red) !important;
-    box-shadow:0 0 12px var(--cy-red) !important;
-}
-html[data-theme="cyber"] .title-hover-wrap:hover .header-line{
+html[data-theme="cyber"] .about-body p.about-last-p{
+    background:rgba(13,20,28,.85) !important;
+    border:1px solid rgba(34,230,255,.35) !important;
+    border-left:3px solid var(--cy-red) !important;
+    border-radius:0 !important;
+    padding:22px 26px !important;
     box-shadow:
-        0 0 20px var(--cy-red),
-        0 0 34px rgba(255,59,59,.6) !important;
+        inset 0 0 26px rgba(34,230,255,.06),
+        0 0 18px rgba(34,230,255,.10) !important;
+    clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%) !important;
+    overflow:hidden !important;
+}
+html[data-theme="cyber"] .about-body p.about-last-p::before{
+    content:"▸" !important;
+    display:inline-block !important;
+    width:auto !important;
+    height:auto !important;
+    background:none !important;
+    border-radius:0 !important;
+    box-shadow:none !important;
+    color:var(--cy-yellow) !important;
+    font-size:.8rem !important;
+    line-height:1 !important;
+    margin-right:10px !important;
+    vertical-align:middle !important;
+    transform:translateY(-1px) !important;
+    text-shadow:0 0 8px rgba(255,230,0,.6) !important;
+}
+html[data-theme="cyber"] .about-body p.about-last-p::after{
+    content:"" !important;
+    position:absolute !important;
+    inset:auto !important;
+    top:0 !important;
+    right:0 !important;
+    bottom:auto !important;
+    left:auto !important;
+    width:16px !important;
+    height:16px !important;
+    background:linear-gradient(45deg,
+        transparent 40%,
+        #ffffff 40%,
+        #ffffff 55%,
+        transparent 55%
+    ) !important;
+    filter:drop-shadow(0 0 3px var(--cy-cyan)) !important;
+    transform:none !important;
+    transition:none !important;
+    pointer-events:none !important;
+    z-index:3 !important;
+    display:block !important;
 }
 
-/* ---------- 2. Хабр: синий/циановый, как остальные ---------- */
+html[data-theme="cyber"] .about-section-clean .custom-header h2{
+    font-family:'Archivo','Arial Black',sans-serif !important;
+    font-style:italic !important;
+    font-weight:900 !important;
+    font-size:1.7rem !important;
+    letter-spacing:.05em !important;
+    color:#ffecec !important;
+    text-transform:uppercase !important;
+    text-align:left !important;
+    display:inline-block !important;
+    position:relative !important;
+    margin:0 0 6px 0 !important;
+    padding:0 0 14px 22px !important;
+    -webkit-text-stroke:.4px rgba(255,59,59,.35) !important;
+    text-shadow:
+        0 0 2px #ff3b3b,
+        0 0 10px rgba(255,59,59,.75),
+        0 0 26px rgba(255,0,0,.45),
+        2px 0 #7a1a1a,
+        -2px 0 #ff3b3b !important;
+}
+html[data-theme="cyber"] .about-section-clean .custom-header h2::before{
+    display:block !important;
+    content:"" !important;
+    position:absolute !important;
+    left:0 !important;
+    top:6px !important;
+    bottom:22px !important;
+    width:4px !important;
+    height:auto !important;
+    background:var(--cy-red) !important;
+    box-shadow:0 0 10px var(--cy-red) !important;
+    border-radius:0 !important;
+    opacity:1 !important;
+    transform:scaleY(1) !important;
+    animation:none !important;
+}
+html[data-theme="cyber"] .about-section-clean .custom-header h2::after{
+    display:block !important;
+    content:attr(data-sub) !important;
+    position:absolute !important;
+    left:22px !important;
+    bottom:-2px !important;
+    right:auto !important;
+    top:auto !important;
+    transform:none !important;
+    font-family:'JetBrains Mono',monospace !important;
+    font-size:.58rem !important;
+    font-weight:500 !important;
+    letter-spacing:.22em !important;
+    text-transform:uppercase !important;
+    color:var(--cy-red) !important;
+    opacity:.75 !important;
+    text-shadow:0 0 10px var(--cy-red) !important;
+    white-space:nowrap !important;
+}
+html[data-theme="cyber"] .about-section-clean .header-line{
+    display:none !important;
+}
+
+html[data-theme="cyber"] .social-link{
+    background:rgba(34,230,255,.03);
+    color:var(--cy-cyan);
+    border:1px solid var(--cy-line);
+    border-radius:0;
+    font-family:'JetBrains Mono',monospace;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    font-size:.74rem;
+    clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
+}
+html[data-theme="cyber"] .social-link:hover{
+    background:var(--cy-cyan);
+    color:#000;
+    border-color:var(--cy-cyan);
+    box-shadow:0 0 26px var(--cy-cyan);
+}
+html[data-theme="cyber"] .social-link .social-icon-img{
+    filter:brightness(0) invert(1) opacity(.8);
+}
+html[data-theme="cyber"] .social-link:hover .social-icon-img{
+    filter:brightness(0) opacity(1);
+}
+/* Хабр: оригинальный логотип в циане, без сильного свечения */
 html[data-theme="cyber"] .social-link.habr .social-icon-img{
     filter:none !important;
+    opacity:.85 !important;
     width:20px;
     height:20px;
-    /* красим svg/png в циан через маску */
-    -webkit-mask:url("https://cdn.simpleicons.org/habr/ffffff") center/contain no-repeat;
-            mask:url("https://cdn.simpleicons.org/habr/ffffff") center/contain no-repeat;
-    background-color:var(--cy-cyan);
 }
 html[data-theme="cyber"] .social-link.habr:hover .social-icon-img{
-    background-color:#000;
+    filter:brightness(0) !important;
+    opacity:1 !important;
 }
 
-/* ---------- 3. Полоска сверху секций — красный градиент ---------- */
-html[data-theme="cyber"] .section::before{
-    background:linear-gradient(90deg,
-        rgba(255,59,59,.15) 0%,
-        var(--cy-red) 35%,
-        #ff7a1a 70%,
-        rgba(255,59,59,.15) 100%);
-    box-shadow:0 0 14px rgba(255,59,59,.8);
-}
-/* Уголок-заклёпка справа сверху — тоже красный */
-html[data-theme="cyber"] .section::after{
-    background:linear-gradient(135deg,transparent 50%,var(--cy-red) 50%);
-    opacity:.95;
-}
-
-/* ---------- 4. Почта — скошенный «кибер-полигон» ---------- */
 html[data-theme="cyber"] .email-link{
     position:relative;
     display:inline-flex;
@@ -1208,14 +1243,7 @@ html[data-theme="cyber"] .email-link{
     border-radius:0;
     letter-spacing:.06em;
     font-family:'JetBrains Mono',monospace;
-    clip-path:polygon(
-        16px 0,
-        calc(100% - 16px) 0,
-        100% 16px,
-        100% 100%,
-        16px 100%,
-        0 calc(100% - 16px)
-    );
+    clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));
     box-shadow:
         inset 0 0 22px rgba(255,59,59,.12),
         0 0 18px rgba(255,59,59,.25);
@@ -1242,339 +1270,210 @@ html[data-theme="cyber"] .email-link:hover{
 html[data-theme="cyber"] .email-link:hover::before{
     color:#000;
     text-shadow:none;
-}/* ============================================================
-   ITFLYMODE — БЕЙДЖИ ТОВАРОВ: единая кибер-форма (скошенный полигон)
-   ============================================================ */
-html[data-theme="cyber"] .product-badge,
-html[data-theme="cyber"] .product-badge.instock,
-html[data-theme="cyber"] .product-badge.out,
-html[data-theme="cyber"] .product-badge.service{
-    border-radius:0 !important;
-    clip-path:polygon(
-        0 0,
-        100% 0,
-        100% calc(100% - 6px),
-        calc(100% - 6px) 100%,
-        0 100%
-    ) !important;
-    padding:6px 12px 7px;
-    line-height:1;
-    text-align:center;
-    top:10px;
-    right:10px;
-    letter-spacing:.12em;
+}
+
+html[data-theme="cyber"] .donate-button{
+    background:var(--cy-yellow);
+    color:#000;
+    border:1px solid var(--cy-yellow);
+    border-radius:0;
+    clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+    text-shadow:none;
+    box-shadow:0 0 26px rgba(255,230,0,.35),inset 0 0 20px rgba(0,0,0,.08);
+    animation:cyDonatePulse 2.2s ease-in-out infinite;
+}
+html[data-theme="cyber"] .donate-button:hover{
+    background:#fff;
+    color:#000;
+    border-color:#fff;
+    animation-play-state:paused;
+    box-shadow:0 0 44px rgba(255,230,0,.6);
+}
+html[data-theme="cyber"] .donate-button .donate-led{
+    background:var(--cy-red);
+    box-shadow:0 0 10px var(--cy-red);
+}
+@keyframes cyDonatePulse{
+    0%,100%{box-shadow:0 0 18px rgba(255,230,0,.35),inset 0 0 16px rgba(0,0,0,.08)}
+    50%{box-shadow:0 0 30px rgba(255,230,0,.6),inset 0 0 16px rgba(0,0,0,.08)}
+}
+
+/* ---------- 12. ПОДВАЛ ---------- */
+html[data-theme="cyber"] footer{
+    background:linear-gradient(180deg,var(--cy-bg2) 0%,#05070a 100%);
+    border-top:1px solid var(--cy-line);
+    color:var(--cy-dim);
+    position:relative;
+    z-index:2;
+}
+html[data-theme="cyber"] footer a{color:var(--cy-cyan)}
+html[data-theme="cyber"] footer a:hover{
+    color:var(--cy-yellow);
+    text-shadow:0 0 12px var(--cy-yellow);
+}
+html[data-theme="cyber"] footer > p,
+html[data-theme="cyber"] footer .cy-sysstatus{
+    position:relative !important;
+    z-index:3 !important;
+}
+html[data-theme="cyber"] .cy-sysstatus{
+    display:block;
+    margin-top:10px;
     font-family:'JetBrains Mono',monospace;
     font-size:.58rem;
+    letter-spacing:.16em;
     text-transform:uppercase;
-    box-shadow:0 0 10px rgba(34,230,255,.35);
-    transition:transform .2s ease, box-shadow .2s ease, background .2s ease;
-}
-html[data-theme="cyber"] .product-badge.instock{
-    background:rgba(0,0,0,.82);
-    color:var(--cy-yellow);
-    border:1px solid var(--cy-yellow);
-}
-html[data-theme="cyber"] .product-badge.out{
-    background:rgba(0,0,0,.82);
     color:var(--cy-dim);
-    border:1px solid var(--cy-dim);
 }
-html[data-theme="cyber"] .product-badge.service{
-    background:var(--cy-magenta);
-    color:#fff;
-    border:1px solid var(--cy-magenta);
-    box-shadow:0 0 14px rgba(255,45,138,.55);
-}
-html[data-theme="cyber"] .product-card:hover .product-badge{
-    transform:scale(1.04);
-}/* ============================================================
-   Бейдж "Услуга" — жёлтый (как "В наличии"), скошенный полигон
-   ============================================================ */
-html[data-theme="cyber"] .product-badge.service{
-    background:var(--cy-yellow) !important;
-    color:#000 !important;
-    border:1px solid var(--cy-yellow) !important;
-    box-shadow:0 0 14px rgba(255,230,0,.55) !important;
-    border-radius:0 !important;
-    clip-path:polygon(
-        0 0,
-        100% 0,
-        100% calc(100% - 6px),
-        calc(100% - 6px) 100%,
-        0 100%
-    ) !important;
-}
-
-/* ============================================================
-   ITFLYMODE — ЧИТАЕМОСТЬ: красные заголовки и текст "О СЕБЕ"
-   ============================================================ */
-
-/* ---------- 1. Красные заголовки — чёткие, читаемые ---------- */
-html[data-theme="cyber"] .section h1,
-html[data-theme="cyber"] .section h2,
-html[data-theme="cyber"] .about-section-clean .custom-header h2,
-html[data-theme="cyber"] h1,
-html[data-theme="cyber"] h2{
-    color:#ffecec !important;
-    /* убираем "размытый" глитч, делаем чёткий красный акцент */
-    text-shadow:
-        0 0 2px #ff3b3b,
-        0 0 10px rgba(255,59,59,.75),
-        0 0 26px rgba(255,0,0,.45),
-        2px 0 #7a1a1a,
-        -2px 0 #ff3b3b !important;
-    -webkit-text-stroke: .4px rgba(255,59,59,.35);
-    letter-spacing: .05em;
-}
-
-/* жёлтая/красная полоса слева — пусть будет красной и чёткой */
-html[data-theme="cyber"] .section h1::before,
-html[data-theme="cyber"] .section h2::before{
-    background:var(--cy-red) !important;
-    box-shadow:0 0 10px var(--cy-red) !important;
-}
-
-/* тонкая линия под заголовком (в "О СЕБЕ" и "Статистика") */
-html[data-theme="cyber"] .header-line{
-    background:var(--cy-red) !important;
-    box-shadow:0 0 10px rgba(255,59,59,.8) !important;
-}
-
-/* ---------- 2. Текст "О СЕБЕ" — светлый и читаемый ---------- */
-html[data-theme="cyber"] .about-body p,
-html[data-theme="cyber"] .about-body p.about-first-p,
-html[data-theme="cyber"] .about-body p.about-last-p{
-    color:#d9f6ff !important;
-    font-family:'JetBrains Mono',monospace !important;
-    font-size:.95rem !important;
-    line-height:1.8 !important;
-    letter-spacing:.01em;
-    text-shadow:0 0 6px rgba(34,230,255,.18);
-}
-
-/* "О СЕБЕ" — второй абзац (плашка) — делаем панель с рамкой */
-html[data-theme="cyber"] .about-body p.about-last-p{
-    background:rgba(13,20,28,.85) !important;
-    border:1px solid rgba(34,230,255,.35) !important;
-    border-left:3px solid var(--cy-red) !important;
-    border-radius:0 !important;
-    padding:22px 26px !important;
-    box-shadow:
-        inset 0 0 26px rgba(34,230,255,.06),
-        0 0 18px rgba(34,230,255,.10) !important;
-}
-/* жёлтая точка-буллит в плашке — оставляем, но чуть ярче */
-html[data-theme="cyber"] .about-body p.about-last-p::before{
-    background:var(--cy-yellow) !important;
-    box-shadow:0 0 8px var(--cy-yellow) !important;
-}
-
-/* роль под "О СЕБЕ" — циан, читаемая */
-html[data-theme="cyber"] .about-role{
-    color:var(--cy-cyan) !important;
-    text-shadow:0 0 8px rgba(34,230,255,.45);
-    letter-spacing:.2em !important;
-}
-
-/* ---------- 3. Тексты в секциях — светлее и контрастнее ---------- */
-html[data-theme="cyber"] .section > p{
-    color:#d9f6ff !important;
-    background:rgba(34,230,255,.05) !important;
-    border-left:2px solid var(--cy-cyan) !important;
-}
-html[data-theme="cyber"] .section > p::before{
-    color:var(--cy-yellow) !important;
-}
-
-/* ---------- 4. Тёмная тема не ломается ---------- */
-/* эти правила только под cyber — light/dark не затрагиваются *//* ============================================================
-   ITFLYMODE — ЛОГОТИП В КИБЕР-СТИЛЕ
-   ============================================================ */
-
-/* ---------- Общий стиль заголовка ITFLYMODE ---------- */
-html[data-theme="cyber"] header .site-title{
-    position:relative;
-    display:inline-block;
-    font-family:'Archivo','Arial Black',sans-serif;
-    font-style:italic;
-    font-weight:900;
-    font-size:3.2rem;
-    letter-spacing:.06em;
-    line-height:1;
-    text-transform:uppercase;
-    color:#fff;
-    text-shadow:
-        0 0 2px #fff,
-        0 0 10px rgba(34,230,255,.75),
-        0 0 26px rgba(34,230,255,.45),
-        2px 0 rgba(255,45,138,.85),
-        -2px 0 rgba(34,230,255,.85);
-    filter:drop-shadow(0 0 18px rgba(34,230,255,.25));
-}
-
-/* ---------- IT — циан/белый ---------- */
-html[data-theme="cyber"] header .site-title .part-it{
-    color:#eaffff;
-    text-shadow:
-        0 0 2px #fff,
-        0 0 10px rgba(34,230,255,.9),
-        0 0 24px rgba(34,230,255,.55),
-        -2px 0 rgba(34,230,255,.85);
-}
-
-/* ---------- FLY — жёлтый акцент ---------- */
-html[data-theme="cyber"] header .site-title .part-fly{
-    color:var(--cy-yellow);
-    text-shadow:
-        0 0 2px #fff,
-        0 0 10px rgba(255,230,0,.9),
-        0 0 26px rgba(255,230,0,.6),
-        0 0 40px rgba(255,230,0,.35),
-        2px 0 rgba(255,45,138,.8),
-        -2px 0 rgba(34,230,255,.8);
-}
-
-/* ---------- MODE — циан/белый ---------- */
-html[data-theme="cyber"] header .site-title .part-mode{
-    color:#eaffff;
-    text-shadow:
-        0 0 2px #fff,
-        0 0 10px rgba(34,230,255,.9),
-        0 0 24px rgba(34,230,255,.55),
-        2px 0 rgba(255,45,138,.85);
-}
-
-/* ---------- Глитч-слои при наведении ---------- */
-html[data-theme="cyber"] header .site-title::before,
-html[data-theme="cyber"] header .site-title::after{
-    content:attr(data-text);
-    position:absolute;
-    left:0; top:0;
-    width:100%;
-    overflow:hidden;
-    pointer-events:none;
-    opacity:0;
-    transition:opacity .15s ease;
-}
-html[data-theme="cyber"] header .site-title::before{
-    color:var(--cy-magenta);
-    transform:translate(-2px,-1px);
-    clip-path:inset(0 0 55% 0);
-}
-html[data-theme="cyber"] header .site-title::after{
+html[data-theme="cyber"] .cy-sysstatus b{
     color:var(--cy-cyan);
-    transform:translate(2px,1px);
-    clip-path:inset(55% 0 0 0);
-}
-html[data-theme="cyber"] header .site-title:hover::before,
-html[data-theme="cyber"] header .site-title:hover::after{
-    opacity:.85;
-    animation:cyTitleGlitch .35s steps(2) infinite;
-}
-@keyframes cyTitleGlitch{
-    0%,100%{transform:translate(-2px,-1px)}
-    50%{transform:translate(2px,1px)}
+    font-weight:600;
 }
 
-/* ---------- Подпись под ITFLYMODE (ПОЛЕЗНАЯ ИНФОРМАЦИЯ) ---------- */
-html[data-theme="cyber"] header p{
-    color:var(--cy-cyan);
-    opacity:.85;
+/* ---------- 13. ЭФФЕКТЫ ---------- */
+html[data-theme="cyber"] .cy-scanline{
+    position:fixed;left:0;right:0;height:2px;z-index:9997;pointer-events:none;
+    background:linear-gradient(90deg,transparent,var(--cy-cyan),transparent);
+    box-shadow:0 0 22px var(--cy-cyan);
+    animation:cyScan 7s linear infinite;opacity:.5;
+}
+@keyframes cyScan{0%{top:-2%}100%{top:102%}}
+
+html[data-theme="cyber"] .cy-wires{
+    position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;
+}
+html[data-theme="cyber"] .cy-wires svg{width:100%;height:100%}
+html[data-theme="cyber"] .cy-wires path{
+    fill:none;stroke:var(--cy-cyan);stroke-width:1;
+    stroke-dasharray:6 8;animation:cyWire 6s linear infinite;
+    filter:drop-shadow(0 0 4px var(--cy-cyan));
+}
+@keyframes cyWire{to{stroke-dashoffset:-56}}
+
+html[data-theme="cyber"] .cy-hud{
+    position:fixed;inset:0;z-index:100;pointer-events:none;
+}
+html[data-theme="cyber"] .cy-hud i{
+    position:absolute;width:56px;height:56px;
+    border:2px solid var(--cy-cyan);opacity:.5;
+}
+html[data-theme="cyber"] .cy-hud i:nth-child(1){top:14px;left:14px;border-right:none;border-bottom:none}
+html[data-theme="cyber"] .cy-hud i:nth-child(2){top:14px;right:14px;border-left:none;border-bottom:none}
+html[data-theme="cyber"] .cy-hud i:nth-child(3){bottom:14px;left:14px;border-right:none;border-top:none}
+html[data-theme="cyber"] .cy-hud i:nth-child(4){bottom:14px;right:14px;border-left:none;border-top:none}
+
+html[data-theme="cyber"] .cy-topbar{
+    position:fixed;top:0;left:0;right:0;z-index:1001;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:10px 26px;font-size:10px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--cy-cyan);
+    background:linear-gradient(180deg,rgba(7,11,16,.92),transparent);
+    font-family:'JetBrains Mono',monospace;pointer-events:none;
+}
+html[data-theme="cyber"] .cy-topbar .cy-blink{animation:cyBlink 1s steps(2) infinite}
+@keyframes cyBlink{50%{opacity:0}}
+
+html[data-theme="cyber"] .cy-hack{
+    position:fixed;inset:0;z-index:10000;pointer-events:none;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(5,7,10,.78);opacity:0;transition:.2s;
     font-family:'JetBrains Mono',monospace;
-    font-size:.66rem;
-    letter-spacing:.5em;
+    font-size:clamp(18px,5vw,44px);letter-spacing:.3em;
+    color:var(--cy-red);text-shadow:0 0 22px var(--cy-red);
+}
+html[data-theme="cyber"] .cy-hack.on{opacity:1}
+
+html[data-theme="cyber"] .cy-flash{
+    position:fixed;inset:0;z-index:10002;pointer-events:none;
+    background:rgba(34,230,255,.18);
+    box-shadow:0 0 80px rgba(34,230,255,.6) inset;
+    opacity:0;transition:opacity .08s ease;
+}
+html[data-theme="cyber"] .cy-flash.on{opacity:1}
+
+html[data-theme="cyber"] .cy-preload{
+    position:fixed;inset:0;z-index:10001;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:rgba(5,7,10,.92);
+    color:var(--cy-red);
+    font-family:'JetBrains Mono',monospace;
+    letter-spacing:.3em;
     text-transform:uppercase;
-    text-shadow:0 0 10px rgba(34,230,255,.55);
-    margin-top:4px;
+    transition:opacity .4s ease;
 }
-html[data-theme="cyber"] header p::before,
-html[data-theme="cyber"] header p::after{
+html[data-theme="cyber"] .cy-preload.hide{opacity:0;pointer-events:none}
+html[data-theme="cyber"] .cy-preload::before,
+html[data-theme="cyber"] .cy-preload::after{
     content:"";
-    display:inline-block;
-    width:26px;
+    position:absolute;
+    left:0; right:0;
     height:1px;
-    margin:0 12px;
-    vertical-align:middle;
-    background:linear-gradient(90deg,transparent,var(--cy-red),transparent);
-    box-shadow:0 0 8px var(--cy-red);
-    opacity:.8;
+    background:linear-gradient(90deg,transparent,var(--cy-cyan),transparent);
+    box-shadow:0 0 12px var(--cy-cyan);
+    opacity:.6;
 }
-
-/* ---------- Логотип-иконка: лёгкое свечение ---------- */
-html[data-theme="cyber"] header .logo{
-    filter:
-        drop-shadow(0 0 10px rgba(34,230,255,.8))
-        drop-shadow(0 0 28px rgba(34,230,255,.35));
+html[data-theme="cyber"] .cy-preload::before{top:22%}
+html[data-theme="cyber"] .cy-preload::after{bottom:22%}
+html[data-theme="cyber"] .cy-preload .cy-preload-text{
+    font-size:clamp(16px,4vw,32px);
+    text-shadow:0 0 22px var(--cy-red);
+    animation:cyBlink 1s steps(2) infinite;
 }
-html[data-theme="cyber"] header .logo .l-frame{stroke:var(--cy-cyan)}
-html[data-theme="cyber"] header .logo .l-wings{fill:var(--cy-cyan)}
-html[data-theme="cyber"] header .logo .l-bar{fill:var(--cy-bg)}
-html[data-theme="cyber"] header .logo .l-square{fill:var(--cy-yellow)}/* ============================================================
-   ITFLYMODE — ПОЛОСКИ: красная у секций, цветные у карточек
-   ============================================================ */
-
-/* ---------- 1. Полоска сверху секций — только красный ---------- */
-html[data-theme="cyber"] .section::before{
-    background:linear-gradient(90deg,
-        rgba(255,59,59,.10) 0%,
-        #7a1a1a 20%,
-        #ff3b3b 45%,
-        #ff1a1a 50%,
-        #ff3b3b 55%,
-        #7a1a1a 80%,
-        rgba(255,59,59,.10) 100%
-    ) !important;
-    box-shadow:0 0 12px rgba(255,59,59,.55) !important;
+html[data-theme="cyber"] .cy-preload .cy-preload-bar{
+    margin-top:18px;width:min(360px,70vw);height:4px;
+    background:rgba(255,59,59,.15);position:relative;overflow:hidden;
 }
-
-/* ---------- 2. Полоска сверху карточек — по статусу ---------- */
-
-/* По умолчанию (проекты, статьи, товары без бейджа) — циан */
-html[data-theme="cyber"] .project-card::before,
-html[data-theme="cyber"] .product-card::before,
-html[data-theme="cyber"] .article-card::before{
-    background:linear-gradient(90deg,
-        rgba(34,230,255,.15),
-        var(--cy-cyan),
-        rgba(34,230,255,.15)
-    ) !important;
-    box-shadow:0 0 10px rgba(34,230,255,.55) !important;
+html[data-theme="cyber"] .cy-preload .cy-preload-bar i{
+    position:absolute;left:0;top:0;height:100%;width:0;
+    background:var(--cy-red);
+    box-shadow:0 0 14px var(--cy-red);
+    animation:cyPreloadBar 1.2s ease-out forwards;
 }
+@keyframes cyPreloadBar{to{width:100%}}
 
-/* "В наличии" — жёлтая */
-html[data-theme="cyber"] .product-card:has(.product-badge.instock)::before{
-    background:linear-gradient(90deg,
-        rgba(255,230,0,.15),
-        var(--cy-yellow),
-        rgba(255,230,0,.15)
-    ) !important;
-    box-shadow:0 0 10px rgba(255,230,0,.6) !important;
-}
-
-/* "Нет в наличии" — красная */
-html[data-theme="cyber"] .product-card:has(.product-badge.out)::before{
-    background:linear-gradient(90deg,
-        rgba(255,59,59,.15),
-        var(--cy-red),
-        rgba(255,59,59,.15)
-    ) !important;
-    box-shadow:0 0 10px rgba(255,59,59,.6) !important;
-}
-
-/* "Услуга" — жёлтая (как "В наличии") */
-html[data-theme="cyber"] .product-card:has(.product-badge.service)::before{
-    background:linear-gradient(90deg,
-        rgba(255,230,0,.15),
-        var(--cy-yellow),
-        rgba(255,230,0,.15)
-    ) !important;
-    box-shadow:0 0 10px rgba(255,230,0,.6) !important;
-}
-
-/* На всякий случай — убираем старый радужный градиент у ::before карточек,
-   если он был задан в cyber.css выше */
-html[data-theme="cyber"] .project-card::before,
-html[data-theme="cyber"] .product-card::before,
-html[data-theme="cyber"] .article-card::before{
-    background-image:none !important;
+/* ---------- 14. АДАПТИВ ---------- */
+@media (max-width: 600px){
+    html[data-theme="cyber"] .cy-topbar{font-size:8px;padding:8px 14px}
+    html[data-theme="cyber"] .cy-hud i{width:34px;height:34px}
+    html[data-theme="cyber"] .section h1::after,
+    html[data-theme="cyber"] .section h2::after{display:none}
+    html[data-theme="cyber"] .chart-box,
+    html[data-theme="cyber"] .stat-card{
+        clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%) !important;
+    }
+    html[data-theme="cyber"] .cy-terminal{
+        padding:16px 14px 18px 16px;
+        clip-path:polygon(
+            0 0,
+            100% 0,
+            100% calc(100% - 56px),
+            calc(100% - 10px) calc(100% - 46px),
+            calc(100% - 10px) calc(100% - 16px),
+            calc(100% - 2px) calc(100% - 8px),
+            calc(100% - 2px) 100%,
+            calc(100% - 90px) 100%,
+            calc(100% - 82px) calc(100% - 8px),
+            calc(100% - 60px) calc(100% - 8px),
+            calc(100% - 52px) 100%,
+            60px 100%,
+            50px calc(100% - 10px),
+            24px calc(100% - 10px),
+            12px calc(100% - 18px),
+            0 calc(100% - 18px)
+        ) !important;
+    }
+    html[data-theme="cyber"] .cy-term-head{
+        padding-left:40px;
+        font-size:.56rem;
+        letter-spacing:.1em;
+    }
+    html[data-theme="cyber"] .cy-term-body{
+        height:110px;
+        font-size:.62rem;
+        padding-left:40px;
+        padding-right:18px;
+    }
+    html[data-theme="cyber"] .cy-term-corner.bl{
+        bottom:20px; left:10px;
+    }
 }
