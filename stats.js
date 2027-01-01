@@ -106,10 +106,10 @@ document.addEventListener('DOMContentLoaded', function () {
         container.innerHTML = svg;
     }
 
-    // ---------- 3. ГРАФИК 2 — ПЛАВНАЯ КРИВАЯ (Умная ось X) ----------
+    // ---------- 3. ГРАФИК 2 — ПЛАВНАЯ КРИВАЯ (Старт 2026 = 1, далее к 2027) ----------
     async function getProjectsByYear() {
-        const cKey = 'github_projects_by_year_v10'; // Обновил версию кэша на v10
-        const tKey = 'github_projects_time_v10';
+        const cKey = 'github_projects_by_year_v13'; // Обновил версию кэша на v13
+        const tKey = 'github_projects_time_v13';
         const nowTime = Date.now();
         const cData = localStorage.getItem(cKey);
         const cTime = localStorage.getItem(tKey);
@@ -134,28 +134,24 @@ document.addEventListener('DOMContentLoaded', function () {
             const byYear = {};
             all.forEach(r => {
                 const y = new Date(r.created_at).getFullYear();
-                byYear[y] = (byYear[y] || 0) + 1;
+                if (y >= 2026) {
+                    byYear[y] = (byYear[y] || 0) + 1;
+                }
             });
 
-            const yearsSet = new Set();
-            
-            // 1. Добавляем базовый год перед стартом (чтобы график рос от 0 к 1)
-            yearsSet.add(2025); 
-            
-            // 2. Добавляем стартовый год проекта
-            yearsSet.add(2026);
-            
-            // 3. Добавляем текущий год (чтобы график не обрывался)
-            yearsSet.add(new Date().getFullYear());
+            const currentYear = new Date().getFullYear();
+            const yearsWithRepos = Object.keys(byYear).map(Number);
+            const lastYear = Math.max(2027, currentYear, ...yearsWithRepos);
 
-            // 4. Добавляем все годы, в которых реально есть проекты
-            for (const y in byYear) {
-                if (byYear[y] > 0) yearsSet.add(Number(y));
+            // Стартовая базовая точка 0 (без подписи года)
+            const result = [{ year: '', value: 0 }];
+
+            // С 2026 года считаем накопленный итог
+            let cumulative = 0;
+            for (let y = 2026; y <= lastYear; y++) {
+                cumulative += (byYear[y] || 0);
+                result.push({ year: y, value: cumulative });
             }
-
-            // Сортируем по возрастанию (слева направо)
-            const sortedYears = Array.from(yearsSet).sort((a, b) => a - b);
-            const result = sortedYears.map(y => ({ year: y, value: byYear[y] || 0 }));
 
             localStorage.setItem(cKey, JSON.stringify(result));
             localStorage.setItem(tKey, nowTime);
@@ -215,9 +211,11 @@ document.addEventListener('DOMContentLoaded', function () {
             svg += `<text x="${pad.left - 8}" y="${y + 3}" class="chart-label" text-anchor="end">${v}</text>`;
         }
 
-        // Подписи по X
+        // Подписи по X (только для годов, у базовой точки подписи нет)
         data.forEach((d, i) => {
-            svg += `<text x="${points[i].x}" y="${H - pad.bottom + 16}" class="chart-label" text-anchor="middle">${d.year}</text>`;
+            if (d.year !== '') {
+                svg += `<text x="${points[i].x}" y="${H - pad.bottom + 16}" class="chart-label" text-anchor="middle">${d.year}</text>`;
+            }
         });
 
         // Генерация плавной кривой (S-кривая)
@@ -237,13 +235,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Точки на графике с подсказками
         points.forEach(p => {
+            const titleText = p.year !== '' ? `${p.year} год: ${p.value} проектов` : `Старт: ${p.value} проектов`;
             svg += `
             <circle cx="${p.x}" cy="${p.y}" r="4" class="line-dot">
-                <title>${p.year} год: ${p.value} проектов</title>
+                <title>${titleText}</title>
             </circle>`;
         });
 
-        // Пульсирующая точка на конце графика (Анимация через SVG, чтобы не уплывала)
+        // Пульсирующая точка на конце графика
         if (points.length > 0) {
             const lastP = points[points.length - 1];
             svg += `

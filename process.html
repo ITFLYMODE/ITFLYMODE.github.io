@@ -1,0 +1,2301 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f2f4f7">
+
+    <title>Как создаются устройства — ITFLYMODE</title>
+    <meta name="description" content="Полный цикл создания устройств ITFLYMODE: набросок схемы, трассировка платы, программирование макетки, пайка SMD, проектирование корпуса, 3D-печать и финальный тест.">
+    <meta name="author" content="ITFLYMODE">
+    <link rel="canonical" href="https://itflymode.github.io/process.html">
+
+    <link rel="icon" type="image/png" href="/favicon-96x96.png?v=2" sizes="96x96" />
+    <link rel="shortcut icon" href="/favicon.ico?v=2" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
+    <meta name="apple-mobile-web-app-title" content="ITFLYMODE" />
+    <link rel="manifest" href="/site.webmanifest?v=2">
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="cyber.css">
+
+    <style>
+        :root {
+            --bg-light: #f2f4f7;
+            --bg-card: rgba(255, 255, 255, 0.9);
+            --ink: #12151a;
+            --ink-muted: #5a6472;
+            --accent: #f59e0b;
+            --accent-bright: #ffc107;
+            --accent-deep: #d97706;
+            --border: rgba(18, 21, 26, 0.08);
+            --shadow-card: 0 28px 70px rgba(15, 23, 42, 0.11), 0 2px 10px rgba(15, 23, 42, 0.04);
+        }
+
+        html, body.process-page {
+            background: var(--bg-light) !important;
+            color: var(--ink) !important;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: visible !important;
+            overflow-y: visible !important;
+            height: auto !important;
+            min-height: 100%;
+        }
+
+        body.process-page > header,
+        body.process-page > nav {
+            display: none !important;
+        }
+
+        /* ============================================================
+           БЕСШОВНАЯ ИНТРО-ЗАСТАВКА
+           ============================================================ */
+        .intro-curtain {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: radial-gradient(circle at 50% 46%, #ffffff 0%, #f2f4f7 68%, #e8ecf1 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                        filter 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                        visibility 0.85s;
+        }
+        .intro-curtain.done {
+            opacity: 0;
+            filter: blur(12px);
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .intro-logo {
+            width: 96px;
+            height: 96px;
+            overflow: visible;
+            filter: drop-shadow(0 14px 28px rgba(245, 158, 11, 0.22));
+        }
+        .intro-logo .i-frame {
+            fill: none;
+            stroke: #16191f;
+            stroke-width: 48;
+            stroke-linecap: butt;
+            stroke-linejoin: miter;
+            stroke-dasharray: 1540;
+            stroke-dashoffset: 1540;
+            animation: introFrame 1.15s cubic-bezier(0.65, 0, 0.35, 1) 0.1s forwards;
+        }
+        .intro-logo .i-wings {
+            fill: #16191f;
+            opacity: 0;
+            animation: introWings 0.5s ease-out 0.7s forwards;
+        }
+        .intro-logo .i-square {
+            fill: var(--accent-bright);
+            opacity: 0;
+            transform-origin: center;
+            transform-box: fill-box;
+            animation: introSquare 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.1s forwards;
+        }
+        @keyframes introFrame { to { stroke-dashoffset: 0; } }
+        @keyframes introWings { to { opacity: 1; } }
+        @keyframes introSquare {
+            0% { opacity: 0; transform: scale(0.3); }
+            70% { opacity: 1; transform: scale(1.12); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .intro-title {
+            margin-top: 22px;
+            font-family: 'Montserrat', 'Archivo', sans-serif;
+            font-style: italic;
+            font-weight: 900;
+            font-size: 1.75rem;
+            letter-spacing: 0.02em;
+            color: #12151a;
+            opacity: 0;
+            animation: introText 0.7s ease-out 1.05s forwards;
+        }
+        .intro-title span { color: var(--accent-bright); }
+        .intro-sub {
+            margin-top: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.3em;
+            color: #6b7280;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: introText 0.7s ease-out 1.25s forwards;
+        }
+        @keyframes introText { to { opacity: 1; } }
+
+        /* ============================================================
+           ОСНОВНАЯ СЦЕНА (СВЕТЛАЯ СТУДИЯ)
+           ============================================================ */
+        .scrolly {
+            position: relative;
+            height: 860vh;
+            background: var(--bg-light);
+            color: var(--ink);
+            overflow: visible;
+            user-select: none;
+        }
+
+        .sticky-stage {
+            position: -webkit-sticky;
+            position: sticky;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            height: 100svh;
+            width: 100%;
+            overflow: hidden;
+            z-index: 5;
+            background:
+                radial-gradient(ellipse 62% 56% at 68% 46%, rgba(255, 193, 7, 0.13) 0%, transparent 64%),
+                radial-gradient(ellipse 52% 60% at 18% 80%, rgba(56, 189, 248, 0.09) 0%, transparent 64%),
+                linear-gradient(180deg, #f9fafb 0%, #eef1f5 100%);
+        }
+
+        .stage-grid {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            background-image:
+                linear-gradient(rgba(18, 21, 26, 0.028) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(18, 21, 26, 0.028) 1px, transparent 1px),
+                linear-gradient(rgba(245, 158, 11, 0.032) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(245, 158, 11, 0.032) 1px, transparent 1px);
+            background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px;
+            mask-image: radial-gradient(ellipse 88% 82% at 65% 50%, #000 20%, transparent 92%);
+            -webkit-mask-image: radial-gradient(ellipse 88% 82% at 65% 50%, #000 20%, transparent 92%);
+        }
+
+        .stage-noise {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            opacity: 0.022;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        .stage-vignette {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 4;
+            background: radial-gradient(ellipse at 62% 50%, transparent 46%, rgba(226, 232, 240, 0.72) 100%);
+        }
+
+        .progress-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: rgba(18, 21, 26, 0.06);
+            z-index: 40;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #f59e0b, #ffc107);
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.65);
+        }
+
+        .stage-viewport {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+        }
+
+        .scene {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            will-change: transform, opacity, filter;
+        }
+
+        .scene-svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* HUD-ПАНЕЛЬ СЛЕВА */
+        .hud-panel {
+            position: absolute;
+            left: clamp(20px, 4vw, 64px);
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 25;
+            width: min(376px, 32vw);
+            padding: 28px 28px 26px;
+            border-radius: 24px;
+            background: var(--bg-card);
+            border: 1px solid rgba(18, 21, 26, 0.08);
+            box-shadow: var(--shadow-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            transition: opacity 0.26s ease, transform 0.26s ease;
+            pointer-events: none;
+        }
+
+        .hud-panel::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 28px;
+            width: 60px;
+            height: 3px;
+            border-radius: 0 0 3px 3px;
+            background: var(--accent-bright);
+        }
+
+        .hud-panel.switching {
+            opacity: 0;
+            transform: translateY(-50%) translateX(-14px);
+        }
+
+        .hud-index {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            color: var(--accent-deep);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .hud-title {
+            font-family: 'Montserrat', 'Archivo', sans-serif;
+            font-style: italic;
+            font-weight: 900;
+            font-size: clamp(1.35rem, 2.05vw, 1.92rem);
+            line-height: 1.07;
+            letter-spacing: -0.02em;
+            text-transform: uppercase;
+            color: var(--ink);
+            margin-bottom: 12px;
+        }
+
+        .hud-desc {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.86rem;
+            line-height: 1.58;
+            color: var(--ink-muted);
+            margin-bottom: 18px;
+        }
+
+        .hud-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .hud-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #272b33;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.32);
+            padding: 5px 10px;
+            border-radius: 999px;
+        }
+
+        .stage-rail {
+            position: absolute;
+            right: clamp(16px, 2.4vw, 34px);
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            z-index: 25;
+        }
+
+        .rail-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: flex-end;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.62rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            color: rgba(18, 21, 26, 0.28);
+            transition: color 0.3s ease;
+        }
+
+        .rail-bar {
+            width: 14px;
+            height: 2px;
+            background: rgba(18, 21, 26, 0.18);
+            transition: all 0.3s ease;
+        }
+
+        .rail-item.active { color: var(--accent-deep); }
+        .rail-item.active .rail-bar {
+            width: 38px;
+            background: var(--accent-bright);
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.65);
+        }
+
+        .scroll-hint {
+            position: absolute;
+            left: 50%;
+            bottom: 16px;
+            transform: translateX(-50%);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.62rem;
+            letter-spacing: 0.22em;
+            color: #7b8492;
+            text-transform: uppercase;
+            z-index: 25;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            animation: hintFloat 2.2s infinite;
+        }
+
+        @keyframes hintFloat {
+            0%, 100% { transform: translate(-50%, 0); opacity: 0.65; }
+            50% { transform: translate(-50%, 5px); opacity: 1; }
+        }
+
+        .end-menu-wrap {
+            position: absolute;
+            top: 26px;
+            right: 28px;
+            z-index: 60;
+            opacity: 0;
+            transform: translateY(-10px) scale(0.96);
+            pointer-events: none;
+            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .end-menu-wrap.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        .menu-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 20px;
+            border-radius: 999px;
+            border: 1px solid rgba(18, 21, 26, 0.12);
+            background: rgba(255, 255, 255, 0.94);
+            color: var(--ink);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+            backdrop-filter: blur(12px);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .menu-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-bright);
+            box-shadow: 0 16px 36px rgba(245, 158, 11, 0.24);
+        }
+        .menu-btn-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-bright);
+        }
+
+        .nav-popover {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            min-width: 210px;
+            padding: 10px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.97);
+            border: 1px solid rgba(18, 21, 26, 0.1);
+            box-shadow: 0 24px 50px rgba(15, 23, 42, 0.15);
+            backdrop-filter: blur(16px);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            opacity: 0;
+            transform: translateY(-8px) scale(0.97);
+            pointer-events: none;
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+        .nav-popover.open {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+        .nav-popover a {
+            padding: 10px 14px;
+            border-radius: 10px;
+            color: var(--ink);
+            text-decoration: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.86rem;
+            font-weight: 600;
+            transition: background 0.18s ease, color 0.18s ease;
+        }
+        .nav-popover a:hover {
+            background: rgba(245, 158, 11, 0.12);
+            color: var(--accent-deep);
+        }
+
+        .process-cta {
+            text-align: center;
+            padding: 96px 20px 76px;
+        }
+        .process-cta h2 {
+            font-family: 'Montserrat', sans-serif;
+            font-style: italic;
+            font-weight: 900;
+            font-size: clamp(1.6rem, 3vw, 2.4rem);
+            color: var(--ink);
+            margin-bottom: 14px;
+        }
+        .process-cta p {
+            color: var(--ink-muted);
+            max-width: 520px;
+            margin: 0 auto 26px;
+            line-height: 1.6;
+        }
+        .process-cta .btn {
+            display: inline-block;
+            padding: 14px 28px;
+            border-radius: 999px;
+            background: var(--ink);
+            color: #fff;
+            font-weight: 600;
+            text-decoration: none;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+        .process-cta .btn:hover {
+            background: var(--accent-deep);
+            transform: translateY(-2px);
+        }
+
+        body.process-page footer {
+            background: #e8ecf1;
+            color: var(--ink-muted);
+            border-top: 1px solid var(--border);
+            padding: 28px 20px;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+        body.process-page footer a {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        @media (max-width: 960px) {
+            .hud-panel {
+                left: 16px;
+                right: 16px;
+                top: auto;
+                bottom: 20px;
+                transform: none;
+                width: auto;
+                padding: 18px 20px;
+            }
+            .hud-panel.switching {
+                transform: translateY(10px);
+            }
+            .hud-title { font-size: 1.25rem; margin-bottom: 6px; }
+            .hud-desc { font-size: 0.78rem; margin-bottom: 10px; }
+            .stage-rail { display: none; }
+            .stage-viewport { transform: translateY(-14%) scale(0.86); }
+        }
+
+        @media (max-width: 560px) {
+            .scrolly { height: 760vh; }
+            .stage-viewport { transform: translateY(-18%) scale(0.72); }
+        }
+
+        .reduced-motion .intro-curtain { display: none; }
+        .reduced-motion .scrolly { height: auto; }
+        .reduced-motion .sticky-stage {
+            position: relative;
+            height: auto;
+            padding: 40px 0;
+            overflow: visible;
+        }
+        .reduced-motion .scene {
+            position: relative;
+            inset: auto;
+            opacity: 1 !important;
+            visibility: visible !important;
+            transform: none !important;
+            filter: none !important;
+            min-height: 70vh;
+        }
+        .reduced-motion .progress-bar,
+        .reduced-motion .scroll-hint { display: none; }
+    </style>
+</head>
+<body class="process-page">
+
+    <!-- ============================================================
+         ОБЩИЕ SVG DEFS
+         ============================================================ -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <filter id="cardShadow" x="-15%" y="-15%" width="130%" height="130%">
+                <feDropShadow dx="0" dy="24" stdDeviation="28" flood-color="#0f172a" flood-opacity="0.13"/>
+                <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.05"/>
+            </filter>
+            <filter id="softShadowSm" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#0f172a" flood-opacity="0.22"/>
+            </filter>
+            <filter id="paperShadow" x="-15%" y="-15%" width="130%" height="130%">
+                <feDropShadow dx="4" dy="14" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.22"/>
+            </filter>
+            <filter id="glowAmber" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="6" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="glowCyan" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="4" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="glowGreen" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="6" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="blurBg" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="5"/>
+            </filter>
+            <filter id="pcbShadow" x="-10%" y="-10%" width="120%" height="125%">
+                <feDropShadow dx="0" dy="26" stdDeviation="22" flood-color="#0f172a" flood-opacity="0.32"/>
+            </filter>
+            <filter id="ironShadow" x="-30%" y="-30%" width="160%" height="160%">
+                <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.35"/>
+            </filter>
+
+            <linearGradient id="bluePaper" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1b5fb8"/>
+                <stop offset="45%" stop-color="#10458c"/>
+                <stop offset="100%" stop-color="#092a5c"/>
+            </linearGradient>
+            <pattern id="bpGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="0.7"/>
+                <path d="M 12 0 L 12 24 M 0 12 L 24 12" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="0.5"/>
+            </pattern>
+
+            <linearGradient id="aluStand" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f1f5f9"/>
+                <stop offset="35%" stop-color="#cbd5e1"/>
+                <stop offset="70%" stop-color="#94a3b8"/>
+                <stop offset="100%" stop-color="#64748b"/>
+            </linearGradient>
+            <linearGradient id="aluBase" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#e2e8f0"/>
+                <stop offset="50%" stop-color="#cbd5e1"/>
+                <stop offset="100%" stop-color="#94a3b8"/>
+            </linearGradient>
+            <linearGradient id="monitorBody" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#22262e"/>
+                <stop offset="40%" stop-color="#13161b"/>
+                <stop offset="100%" stop-color="#0a0c10"/>
+            </linearGradient>
+            <linearGradient id="screenGlass" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#111822"/>
+                <stop offset="50%" stop-color="#090e15"/>
+                <stop offset="100%" stop-color="#04070b"/>
+            </linearGradient>
+            <linearGradient id="screenReflect" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="rgba(255,255,255,0.14)"/>
+                <stop offset="38%" stop-color="rgba(255,255,255,0.03)"/>
+                <stop offset="38.5%" stop-color="rgba(255,255,255,0)"/>
+                <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+            </linearGradient>
+
+            <linearGradient id="breadboardTop" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="70%" stop-color="#f3f5f8"/>
+                <stop offset="100%" stop-color="#e4e8ee"/>
+            </linearGradient>
+            <linearGradient id="mcuMetal" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#3b424d"/>
+                <stop offset="50%" stop-color="#1b2028"/>
+                <stop offset="100%" stop-color="#0c0f14"/>
+            </linearGradient>
+            <linearGradient id="mcuGold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffd54f"/>
+                <stop offset="100%" stop-color="#b37a00"/>
+            </linearGradient>
+
+            <!-- Чёрная плата (реалистичная матовая маска + медь/золото) -->
+            <linearGradient id="blackPcb" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#171d27"/>
+                <stop offset="40%" stop-color="#0d1118"/>
+                <stop offset="100%" stop-color="#05070b"/>
+            </linearGradient>
+            <linearGradient id="blackPcbSheen" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="rgba(255,255,255,0.08)"/>
+                <stop offset="35%" stop-color="rgba(255,255,255,0.02)"/>
+                <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+            </linearGradient>
+            <radialGradient id="moltenGrad" cx="40%" cy="35%" r="60%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="25%" stop-color="#ffe9a8"/>
+                <stop offset="60%" stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#92400e"/>
+            </radialGradient>
+            <linearGradient id="solderSilver" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="45%" stop-color="#cbd5e1"/>
+                <stop offset="100%" stop-color="#64748b"/>
+            </linearGradient>
+            <linearGradient id="chipEpoxy" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#262d38"/>
+                <stop offset="50%" stop-color="#141922"/>
+                <stop offset="100%" stop-color="#090c11"/>
+            </linearGradient>
+            <linearGradient id="chipMetalTop" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#4a5568"/>
+                <stop offset="50%" stop-color="#2d3748"/>
+                <stop offset="100%" stop-color="#1a202c"/>
+            </linearGradient>
+
+            <!-- Паяльник (реалистичные материалы) -->
+            <linearGradient id="ironHandle" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4b5563"/>
+                <stop offset="30%" stop-color="#27303b"/>
+                <stop offset="70%" stop-color="#171c23"/>
+                <stop offset="100%" stop-color="#0b0e12"/>
+            </linearGradient>
+            <linearGradient id="ironShaft" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f8fafc"/>
+                <stop offset="45%" stop-color="#cbd5e1"/>
+                <stop offset="100%" stop-color="#64748b"/>
+            </linearGradient>
+            <linearGradient id="ironTip" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#e2e8f0"/>
+                <stop offset="50%" stop-color="#94a3b8"/>
+                <stop offset="85%" stop-color="#d97706"/>
+                <stop offset="100%" stop-color="#ffc107"/>
+            </linearGradient>
+
+            <linearGradient id="ironMetal" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#e2e8f0"/>
+                <stop offset="50%" stop-color="#94a3b8"/>
+                <stop offset="100%" stop-color="#334155"/>
+            </linearGradient>
+
+            <linearGradient id="metalLight" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f8fafc"/>
+                <stop offset="45%" stop-color="#cbd5e1"/>
+                <stop offset="100%" stop-color="#64748b"/>
+            </linearGradient>
+            <linearGradient id="enclosureBody" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#333b48"/>
+                <stop offset="55%" stop-color="#1a2029"/>
+                <stop offset="100%" stop-color="#0b0e13"/>
+            </linearGradient>
+            <linearGradient id="enclosureTop" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#4b5563"/>
+                <stop offset="100%" stop-color="#1f2937"/>
+            </linearGradient>
+            <linearGradient id="layerGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#f59e0b"/>
+                <stop offset="50%" stop-color="#ffd54f"/>
+                <stop offset="100%" stop-color="#d97706"/>
+            </linearGradient>
+            <linearGradient id="filament" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#ffc107"/>
+                <stop offset="50%" stop-color="#fff3c4"/>
+                <stop offset="100%" stop-color="#ffc107"/>
+            </linearGradient>
+
+            <linearGradient id="devBody" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#2d3542"/>
+                <stop offset="50%" stop-color="#181e27"/>
+                <stop offset="100%" stop-color="#0a0d12"/>
+            </linearGradient>
+            <linearGradient id="screenGlow" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0d243d"/>
+                <stop offset="100%" stop-color="#06101c"/>
+            </linearGradient>
+            <pattern id="pcbGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+                <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(255,255,255,0.045)" stroke-width="1"/>
+            </pattern>
+        </defs>
+    </svg>
+
+    <!-- ИНТРО -->
+    <div class="intro-curtain" id="introCurtain" aria-hidden="true">
+        <svg class="intro-logo" viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
+            <path class="i-frame" d="M 425 55 L 55 55 L 55 455 L 455 455 L 455 85"/>
+            <polygon class="i-wings" points="115,115 195,190 245,290 245,385 180,425"/>
+            <polygon class="i-wings" points="385,115 305,190 255,290 255,385 320,425"/>
+            <rect class="i-square" x="430" y="30" width="50" height="50"/>
+        </svg>
+        <div class="intro-title">IT<span>FLY</span>MODE</div>
+        <div class="intro-sub">Полный цикл разработки устройств</div>
+    </div>
+
+    <!-- ОСНОВНАЯ СЦЕНА -->
+    <section class="scrolly" id="scrolly">
+        <div class="sticky-stage">
+            <div class="stage-grid"></div>
+            <div class="stage-noise"></div>
+            <div class="stage-vignette"></div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="end-menu-wrap" id="endMenuWrap">
+                <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false">
+                    <span class="menu-btn-dot"></span>
+                    <span>Меню</span>
+                </button>
+                <nav class="nav-popover" id="navPopover" aria-label="Основная навигация">
+                    <a href="index.html">Проекты</a>
+                    <a href="articles.html">Статьи</a>
+                    <a href="firmware.html">Прошивки</a>
+                    <a href="shop.html">Товары</a>
+                    <a href="process.html">Процесс</a>
+                    <a href="contacts.html">Контакты</a>
+                </nav>
+            </div>
+
+            <div class="stage-viewport" id="stageViewport">
+
+                <!-- ====================================================
+                     СЦЕНА 01: СИНИЙ ЛИСТ-ЧЕРТЁЖ -> МОНИТОР APPLE С ДЕТАЛЬНОЙ ПЛАТОЙ
+                     ==================================================== -->
+                <div class="scene" id="scene1">
+                    <svg class="scene-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="0" y="540" width="1600" height="360" fill="rgba(148,163,184,0.11)"/>
+                        <line x1="0" y1="540" x2="1600" y2="540" stroke="rgba(15,23,42,0.06)" stroke-width="1.5"/>
+
+                        <!-- СИНИЙ ЛИСТ -->
+                        <g id="s1-paper">
+                            <g transform="translate(445, 320) rotate(-7) skewX(16)">
+                                <rect x="-8" y="-5" width="620" height="450" rx="4" fill="rgba(15,23,42,0.22)" filter="url(#paperShadow)"/>
+                                <rect x="0" y="0" width="612" height="442" rx="3" fill="url(#bluePaper)" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>
+                                <rect x="0" y="0" width="612" height="442" rx="3" fill="url(#bpGrid)"/>
+
+                                <rect x="16" y="16" width="580" height="410" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.4"/>
+                                <rect x="22" y="22" width="568" height="398" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="0.8"/>
+                                <text x="30" y="38" fill="rgba(255,255,255,0.85)" font-family="JetBrains Mono, monospace" font-size="9.5" letter-spacing="1.5">ITFLYMODE // SCHEMATIC &amp; PCB LAYOUT // DOC-01</text>
+                                <text x="470" y="38" fill="rgba(255,255,255,0.65)" font-family="JetBrains Mono, monospace" font-size="8.5">REV 2.4 // SHEET 1/1</text>
+
+                                <g fill="none" stroke="#ffffff" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
+                                    <path class="s1-bp-fine" d="M 40 70 H 120 M 120 70 V 115 M 120 115 H 180" stroke-dasharray="800" stroke-dashoffset="800"/>
+                                    <path class="s1-bp-fine" d="M 40 95 H 100 L 112 82 L 124 108 L 136 82 L 148 108 L 160 95 H 180" stroke-dasharray="600" stroke-dashoffset="600"/>
+                                    <rect class="s1-bp-fine" x="180" y="68" width="44" height="44" stroke-dasharray="300" stroke-dashoffset="300"/>
+                                    <path class="s1-bp-fine" d="M 202 68 V 54 M 202 112 V 126 M 180 90 H 164 M 224 90 H 242" stroke-dasharray="300" stroke-dashoffset="300"/>
+
+                                    <rect class="s1-bp-fine" x="260" y="130" width="110" height="110" stroke-width="1.6" stroke-dasharray="600" stroke-dashoffset="600"/>
+                                    <rect class="s1-bp-fine" x="276" y="146" width="78" height="78" stroke-dasharray="400" stroke-dashoffset="400"/>
+                                    <circle class="s1-bp-fine" cx="286" cy="156" r="3" stroke-dasharray="50" stroke-dashoffset="50"/>
+                                    <path class="s1-bp-fine" d="M 272 142 H 252 M 284 142 H 252 M 296 142 H 252 M 308 142 H 252 M 320 142 H 252 M 332 142 H 252 M 344 142 H 252 M 356 142 H 252
+                                                              M 272 228 H 252 M 284 228 H 252 M 296 228 H 252 M 308 228 H 252 M 320 228 H 252 M 332 228 H 252 M 344 228 H 252 M 356 228 H 252
+                                                              M 274 152 V 130 M 274 164 V 130 M 274 176 V 130 M 274 188 V 130 M 274 200 V 130 M 274 212 V 130
+                                                              M 356 152 V 130 M 356 164 V 130 M 356 176 V 130 M 356 188 V 130 M 356 200 V 130 M 356 212 V 130" stroke-dasharray="900" stroke-dashoffset="900"/>
+
+                                    <path class="s1-bp-fine" d="M 370 150 H 420 V 110 H 510" stroke-dasharray="700" stroke-dashoffset="700"/>
+                                    <path class="s1-bp-fine" d="M 370 170 H 435 V 145 H 510" stroke-dasharray="700" stroke-dashoffset="700"/>
+                                    <path class="s1-bp-fine" d="M 370 190 H 450 V 180 H 530 V 130 H 565" stroke-dasharray="800" stroke-dashoffset="800"/>
+                                    <path class="s1-bp-fine" d="M 370 210 H 410 V 240 H 520" stroke-dasharray="700" stroke-dashoffset="700"/>
+                                    <path class="s1-bp-fine" d="M 315 240 V 285 H 180" stroke-dasharray="600" stroke-dashoffset="600"/>
+                                    <path class="s1-bp-fine" d="M 295 240 V 305 H 450 V 275 H 540" stroke-dasharray="800" stroke-dashoffset="800"/>
+                                    <path class="s1-bp-fine" d="M 260 165 H 210 V 190 H 150" stroke-dasharray="600" stroke-dashoffset="600"/>
+
+                                    <rect class="s1-bp-fine" x="510" y="96" width="44" height="24" stroke-dasharray="200" stroke-dashoffset="200"/>
+                                    <rect class="s1-bp-fine" x="510" y="134" width="44" height="24" stroke-dasharray="200" stroke-dashoffset="200"/>
+                                    <rect class="s1-bp-fine" x="520" y="216" width="48" height="34" stroke-dasharray="200" stroke-dashoffset="200"/>
+                                    <path class="s1-bp-fine" d="M 532 216 V 200 M 556 216 V 200" stroke-dasharray="150" stroke-dashoffset="150"/>
+
+                                    <rect class="s1-bp-fine" x="130" y="300" width="76" height="54" stroke-dasharray="350" stroke-dashoffset="350"/>
+                                    <rect class="s1-bp-fine" x="240" y="320" width="66" height="46" stroke-dasharray="300" stroke-dashoffset="300"/>
+                                    <rect class="s1-bp-fine" x="350" y="305" width="82" height="48" stroke-dasharray="350" stroke-dashoffset="350"/>
+                                    <path class="s1-bp-fine" d="M 206 327 H 240 M 306 343 H 350 M 432 329 H 490 V 250 H 520" stroke-dasharray="500" stroke-dashoffset="500"/>
+
+                                    <path class="s1-bp-fine" d="M 50 350 H 75 L 85 338 L 95 362 L 105 338 L 115 362 L 125 350 H 130" stroke-dasharray="400" stroke-dashoffset="400"/>
+                                    <path class="s1-bp-fine" d="M 50 385 H 90 V 360 H 130 M 90 385 H 150 M 90 385 V 405 H 260" stroke-dasharray="600" stroke-dashoffset="600"/>
+                                    <path class="s1-bp-fine" d="M 460 360 H 520 V 385 H 560 M 490 329 V 360" stroke-dasharray="500" stroke-dashoffset="500"/>
+
+                                    <path class="s1-bp-fine" d="M 40 416 H 580 M 40 411 V 421 M 260 411 V 421 M 370 411 V 421 M 580 411 V 421" stroke-width="0.9" stroke-dasharray="900" stroke-dashoffset="900"/>
+                                    <path class="s1-bp-fine" d="M 594 60 V 390 M 589 60 H 599 M 589 225 H 599 M 589 390 H 599" stroke-width="0.9" stroke-dasharray="600" stroke-dashoffset="600"/>
+
+                                    <circle class="s1-bp-fine" cx="420" cy="110" r="4" stroke-dasharray="40" stroke-dashoffset="40"/>
+                                    <circle class="s1-bp-fine" cx="450" cy="180" r="4" stroke-dasharray="40" stroke-dashoffset="40"/>
+                                    <circle class="s1-bp-fine" cx="180" cy="285" r="4" stroke-dasharray="40" stroke-dashoffset="40"/>
+                                    <circle class="s1-bp-fine" cx="520" cy="240" r="4" stroke-dasharray="40" stroke-dashoffset="40"/>
+                                    <circle class="s1-bp-fine" cx="120" cy="115" r="3.5" stroke-dasharray="40" stroke-dashoffset="40"/>
+                                </g>
+
+                                <g class="s1-bp-text" fill="rgba(255,255,255,0.85)" font-family="JetBrains Mono, monospace" font-size="8.5">
+                                    <text x="288" y="178" font-size="11" font-weight="700">MCU-01</text>
+                                    <text x="288" y="192" font-size="7.5">QFP-64</text>
+                                    <text x="188" y="94" font-size="7.5">PSU 5V</text>
+                                    <text x="516" y="111" font-size="7">USB-C</text>
+                                    <text x="516" y="149" font-size="7">UART</text>
+                                    <text x="528" y="236" font-size="7">SPI/ADC</text>
+                                    <text x="146" y="328" font-size="7.5">DRV-02</text>
+                                    <text x="358" y="331" font-size="7.5">FLASH 8M</text>
+                                    <text x="245" y="426" font-size="7.5">W: 84.5 mm</text>
+                                    <text x="50" y="336" font-size="7">R1-R4</text>
+                                </g>
+                            </g>
+
+                            <g transform="translate(465, 785)">
+                                <rect x="0" y="0" width="330" height="42" rx="21" fill="rgba(255,255,255,0.94)" stroke="rgba(18,21,26,0.1)" filter="url(#softShadowSm)"/>
+                                <circle cx="22" cy="21" r="6" fill="#1d4ed8"/>
+                                <text x="38" y="26" fill="#12151a" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">01 // ПРОЕКТИРУЕМ ПЕЧАТНУЮ ПЛАТУ</text>
+                            </g>
+                        </g>
+
+                        <!-- МОНИТОР APPLE STYLE -->
+                        <g id="s1-monitor">
+                            <g id="s1-monitor-inner" transform="translate(1040, 445)">
+                                <path d="M -44 178 L 44 178 L 64 268 L -64 268 Z" fill="url(#aluStand)" stroke="rgba(100,116,139,0.35)" stroke-width="1"/>
+                                <ellipse cx="0" cy="274" rx="148" ry="18" fill="rgba(15,23,42,0.28)" filter="url(#softShadowSm)"/>
+                                <ellipse cx="0" cy="270" rx="140" ry="14" fill="url(#aluBase)" stroke="rgba(255,255,255,0.6)" stroke-width="1"/>
+
+                                <rect x="-385" y="-232" width="770" height="442" rx="16" fill="url(#monitorBody)" stroke="rgba(255,255,255,0.16)" stroke-width="1.8" filter="url(#cardShadow)"/>
+                                <rect x="-379" y="-226" width="758" height="430" rx="10" fill="#070a0f" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+                                <rect x="-375" y="-222" width="750" height="422" rx="8" fill="url(#screenGlass)"/>
+                                <polygon points="-375,-222 40,-222 -140,200 -375,200" fill="url(#screenReflect)" pointer-events="none"/>
+
+                                <g transform="translate(-360, -208)">
+                                    <rect x="0" y="0" width="720" height="394" rx="6" fill="#0a0f16"/>
+                                    <rect x="0" y="0" width="720" height="394" rx="6" fill="url(#pcbGrid)"/>
+
+                                    <rect x="0" y="0" width="720" height="26" rx="4" fill="rgba(16,23,34,0.92)"/>
+                                    <circle cx="14" cy="13" r="3.5" fill="#ff453a"/>
+                                    <circle cx="26" cy="13" r="3.5" fill="#ff9f0a"/>
+                                    <circle cx="38" cy="13" r="3.5" fill="#30d158"/>
+                                    <text x="56" y="16.5" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9.5">PCB CAD // REV 2.4 // 4-LAYER // IMPEDANCE 50Ω // DRC: 0 ERR</text>
+
+                                    <polygon points="35,45 310,45 310,190 180,190 180,250 35,250" fill="rgba(245,158,11,0.045)" stroke="rgba(245,158,11,0.12)" stroke-width="0.8"/>
+                                    <polygon points="360,180 685,180 685,360 360,360" fill="rgba(56,189,248,0.035)" stroke="rgba(56,189,248,0.1)" stroke-width="0.8"/>
+
+                                    <g fill="none" stroke="#ff3b30" stroke-linecap="round" stroke-linejoin="round">
+                                        <path class="s1-trace-thick" d="M 42 72 H 175 V 118 H 345 V 78 H 585" stroke-width="14" stroke-dasharray="1200" stroke-dashoffset="1200"/>
+                                        <path class="s1-trace-thick" d="M 48 292 H 205 V 225 H 420 V 308 H 610" stroke-width="14" stroke-dasharray="1300" stroke-dashoffset="1300"/>
+                                        <path class="s1-trace-thick" d="M 185 55 V 160 H 275" stroke-width="11" stroke-dasharray="600" stroke-dashoffset="600"/>
+                                    </g>
+
+                                    <g fill="none" stroke="#2f9bff" stroke-linecap="round" stroke-linejoin="round">
+                                        <path class="s1-trace-med" d="M 72 132 H 160 V 215 H 295 V 148 H 455 V 108 H 620" stroke-width="6.5" stroke-dasharray="1100" stroke-dashoffset="1100"/>
+                                        <path class="s1-trace-med" d="M 75 268 H 165 V 310 H 290 V 260 H 440 V 338 H 630" stroke-width="6.5" stroke-dasharray="1100" stroke-dashoffset="1100"/>
+                                        <path class="s1-trace-med" d="M 225 50 V 112 H 365 V 208 H 525 V 142 H 640" stroke-width="6.5" stroke-dasharray="1000" stroke-dashoffset="1000"/>
+                                        <path class="s1-trace-med" d="M 495 62 V 160 H 605 V 275 H 655" stroke-width="6.5" stroke-dasharray="800" stroke-dashoffset="800"/>
+                                    </g>
+
+                                    <g fill="none" stroke="#38bdf8" stroke-linecap="round" stroke-linejoin="round" opacity="0.85">
+                                        <path class="s1-trace-thin" d="M 95 165 H 140 V 240 H 250 V 180 H 330" stroke-width="2.2" stroke-dasharray="700" stroke-dashoffset="700"/>
+                                        <path class="s1-trace-thin" d="M 95 173 H 146 V 248 H 256 V 188 H 330" stroke-width="2.2" stroke-dasharray="700" stroke-dashoffset="700"/>
+                                        <path class="s1-trace-thin" d="M 390 185 H 470 V 130 H 560" stroke-width="2.2" stroke-dasharray="600" stroke-dashoffset="600"/>
+                                        <path class="s1-trace-thin" d="M 390 193 H 476 V 138 H 560" stroke-width="2.2" stroke-dasharray="600" stroke-dashoffset="600"/>
+                                    </g>
+
+                                    <g fill="none" stroke="#ffc107" stroke-linecap="round" stroke-linejoin="round">
+                                        <path class="s1-trace-yellow" d="M 115 250 H 245 V 160 H 395 V 260 H 530" stroke-width="4.5" stroke-dasharray="950" stroke-dashoffset="950"/>
+                                        <path class="s1-trace-yellow" d="M 320 68 V 150 H 480 V 295 H 590" stroke-width="4.5" stroke-dasharray="900" stroke-dashoffset="900"/>
+                                        <path class="s1-trace-yellow" d="M 180 340 H 335 V 285 H 465" stroke-width="4.5" stroke-dasharray="700" stroke-dashoffset="700"/>
+                                    </g>
+
+                                    <!-- QFP MCU -->
+                                    <g id="s1-focal-chip" transform="translate(298, 142)">
+                                        <rect x="0" y="0" width="108" height="108" rx="5" fill="#11161f" stroke="#ffc107" stroke-width="2"/>
+                                        <rect x="14" y="14" width="80" height="80" rx="3" fill="#0a0e14" stroke="rgba(255,255,255,0.16)"/>
+                                        <circle cx="22" cy="22" r="3.5" fill="#ffc107"/>
+                                        <text x="34" y="52" fill="#ffc107" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">MCU</text>
+                                        <text x="26" y="68" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="7.5">QFP-64 // 240M</text>
+                                        <g fill="#d4af37">
+                                            <rect x="12" y="-7" width="3.5" height="7"/><rect x="20" y="-7" width="3.5" height="7"/>
+                                            <rect x="28" y="-7" width="3.5" height="7"/><rect x="36" y="-7" width="3.5" height="7"/>
+                                            <rect x="44" y="-7" width="3.5" height="7"/><rect x="52" y="-7" width="3.5" height="7"/>
+                                            <rect x="60" y="-7" width="3.5" height="7"/><rect x="68" y="-7" width="3.5" height="7"/>
+                                            <rect x="76" y="-7" width="3.5" height="7"/><rect x="84" y="-7" width="3.5" height="7"/>
+                                            <rect x="92" y="-7" width="3.5" height="7"/>
+                                            <rect x="12" y="108" width="3.5" height="7"/><rect x="20" y="108" width="3.5" height="7"/>
+                                            <rect x="28" y="108" width="3.5" height="7"/><rect x="36" y="108" width="3.5" height="7"/>
+                                            <rect x="44" y="108" width="3.5" height="7"/><rect x="52" y="108" width="3.5" height="7"/>
+                                            <rect x="60" y="108" width="3.5" height="7"/><rect x="68" y="108" width="3.5" height="7"/>
+                                            <rect x="76" y="108" width="3.5" height="7"/><rect x="84" y="108" width="3.5" height="7"/>
+                                            <rect x="92" y="108" width="3.5" height="7"/>
+                                            <rect x="-7" y="12" width="7" height="3.5"/><rect x="-7" y="20" width="7" height="3.5"/>
+                                            <rect x="-7" y="28" width="7" height="3.5"/><rect x="-7" y="36" width="7" height="3.5"/>
+                                            <rect x="-7" y="44" width="7" height="3.5"/><rect x="-7" y="52" width="7" height="3.5"/>
+                                            <rect x="-7" y="60" width="7" height="3.5"/><rect x="-7" y="68" width="7" height="3.5"/>
+                                            <rect x="-7" y="76" width="7" height="3.5"/><rect x="-7" y="84" width="7" height="3.5"/>
+                                            <rect x="-7" y="92" width="7" height="3.5"/>
+                                            <rect x="108" y="12" width="7" height="3.5"/><rect x="108" y="20" width="7" height="3.5"/>
+                                            <rect x="108" y="28" width="7" height="3.5"/><rect x="108" y="36" width="7" height="3.5"/>
+                                            <rect x="108" y="44" width="7" height="3.5"/><rect x="108" y="52" width="7" height="3.5"/>
+                                            <rect x="108" y="60" width="7" height="3.5"/><rect x="108" y="68" width="7" height="3.5"/>
+                                            <rect x="108" y="76" width="7" height="3.5"/><rect x="108" y="84" width="7" height="3.5"/>
+                                            <rect x="108" y="92" width="7" height="3.5"/>
+                                        </g>
+                                    </g>
+
+                                    <!-- SOIC-8 -->
+                                    <g transform="translate(125, 82)">
+                                        <rect x="0" y="0" width="86" height="60" rx="4" fill="#0f141d" stroke="#ffc107" stroke-width="1.8"/>
+                                        <rect x="14" y="12" width="58" height="36" fill="#141b25" stroke="rgba(255,255,255,0.14)"/>
+                                        <g fill="#ff3b30">
+                                            <rect x="-11" y="10" width="11" height="5.5" rx="1"/><rect x="-11" y="21" width="11" height="5.5" rx="1"/>
+                                            <rect x="-11" y="32" width="11" height="5.5" rx="1"/><rect x="-11" y="43" width="11" height="5.5" rx="1"/>
+                                            <rect x="86" y="10" width="11" height="5.5" rx="1"/><rect x="86" y="21" width="11" height="5.5" rx="1"/>
+                                            <rect x="86" y="32" width="11" height="5.5" rx="1"/><rect x="86" y="43" width="11" height="5.5" rx="1"/>
+                                        </g>
+                                        <text x="24" y="-5" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">SOIC-8</text>
+                                        <text x="32" y="34" fill="#ffc107" font-family="JetBrains Mono, monospace" font-size="9.5">U1</text>
+                                    </g>
+
+                                    <!-- SOIC-16 -->
+                                    <g transform="translate(495, 152)">
+                                        <rect x="0" y="0" width="96" height="78" rx="4" fill="#0f141d" stroke="#38bdf8" stroke-width="1.8"/>
+                                        <rect x="16" y="14" width="64" height="50" fill="#141b25" stroke="rgba(255,255,255,0.14)"/>
+                                        <g fill="#ff3b30">
+                                            <rect x="-11" y="10" width="11" height="5.5" rx="1"/><rect x="-11" y="22" width="11" height="5.5" rx="1"/>
+                                            <rect x="-11" y="34" width="11" height="5.5" rx="1"/><rect x="-11" y="46" width="11" height="5.5" rx="1"/>
+                                            <rect x="-11" y="58" width="11" height="5.5" rx="1"/>
+                                            <rect x="96" y="10" width="11" height="5.5" rx="1"/><rect x="96" y="22" width="11" height="5.5" rx="1"/>
+                                            <rect x="96" y="34" width="11" height="5.5" rx="1"/><rect x="96" y="46" width="11" height="5.5" rx="1"/>
+                                            <rect x="96" y="58" width="11" height="5.5" rx="1"/>
+                                        </g>
+                                        <text x="26" y="-5" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">SOIC-16</text>
+                                        <text x="36" y="44" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="9.5">U2</text>
+                                    </g>
+
+                                    <!-- SMD -->
+                                    <g stroke="#1e293b" stroke-width="0.8">
+                                        <rect x="240" y="54" width="22" height="10" rx="1.5" fill="#cbd5e1"/>
+                                        <rect x="240" y="54" width="5" height="10" fill="#f8fafc"/><rect x="257" y="54" width="5" height="10" fill="#f8fafc"/>
+                                        <rect x="418" y="62" width="22" height="10" rx="1.5" fill="#cbd5e1"/>
+                                        <rect x="418" y="62" width="5" height="10" fill="#f8fafc"/><rect x="435" y="62" width="5" height="10" fill="#f8fafc"/>
+                                        <rect x="456" y="62" width="22" height="10" rx="1.5" fill="#cbd5e1"/>
+                                        <rect x="456" y="62" width="5" height="10" fill="#f8fafc"/><rect x="473" y="62" width="5" height="10" fill="#f8fafc"/>
+
+                                        <rect x="195" y="195" width="22" height="10" rx="1.5" fill="#cbd5e1"/>
+                                        <rect x="195" y="210" width="22" height="10" rx="1.5" fill="#cbd5e1"/>
+                                        <rect x="232" y="255" width="22" height="10" rx="1.5" fill="#cbd5e1"/>
+                                        <rect x="445" y="242" width="22" height="10" rx="1.5" fill="#cbd5e1"/>
+                                        <rect x="445" y="257" width="22" height="10" rx="1.5" fill="#cbd5e1"/>
+                                        <rect x="565" y="225" width="22" height="10" rx="1.5" fill="#cbd5e1"/>
+
+                                        <rect x="115" y="295" width="24" height="11" rx="1.5" fill="#cbd5e1"/>
+                                        <rect x="115" y="315" width="24" height="11" rx="1.5" fill="#cbd5e1"/>
+                                        <rect x="250" y="322" width="24" height="11" rx="1.5" fill="#cbd5e1"/>
+                                        <rect x="345" y="318" width="24" height="11" rx="1.5" fill="#cbd5e1"/>
+                                        <rect x="378" y="318" width="24" height="11" rx="1.5" fill="#cbd5e1"/>
+                                        <rect x="515" y="292" width="24" height="11" rx="1.5" fill="#cbd5e1"/>
+                                        <rect x="515" y="312" width="24" height="11" rx="1.5" fill="#cbd5e1"/>
+                                    </g>
+
+                                    <g transform="translate(568, 92)">
+                                        <rect x="0" y="0" width="44" height="22" rx="11" fill="url(#aluStand)" stroke="#475569" stroke-width="1.2"/>
+                                        <text x="5" y="14" fill="#1e293b" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700">16.0MHz</text>
+                                    </g>
+
+                                    <g fill="#ffc107">
+                                        <rect x="654" y="210" width="12" height="26" rx="2"/>
+                                        <rect x="634" y="210" width="12" height="26" rx="2"/>
+                                        <rect x="654" y="246" width="12" height="26" rx="2"/>
+                                        <rect x="634" y="246" width="12" height="26" rx="2"/>
+                                        <rect x="654" y="282" width="12" height="26" rx="2"/>
+                                        <rect x="634" y="282" width="12" height="26" rx="2"/>
+                                    </g>
+
+                                    <g fill="#070a0f" stroke="#ffc107" stroke-width="2">
+                                        <circle cx="175" cy="118" r="5"/>
+                                        <circle cx="345" cy="118" r="5"/>
+                                        <circle cx="345" cy="78" r="5"/>
+                                        <circle cx="205" cy="225" r="5"/>
+                                        <circle cx="420" cy="225" r="5"/>
+                                        <circle cx="420" cy="308" r="5"/>
+                                        <circle cx="295" cy="215" r="4.5"/>
+                                        <circle cx="295" cy="148" r="4.5"/>
+                                        <circle cx="455" cy="148" r="4.5"/>
+                                        <circle cx="290" cy="310" r="4.5"/>
+                                        <circle cx="440" cy="260" r="4.5"/>
+                                        <circle cx="480" cy="150" r="4.5"/>
+                                        <circle cx="525" cy="208" r="4.5"/>
+                                        <circle cx="605" cy="160" r="4.5"/>
+                                        <circle cx="605" cy="275" r="4.5"/>
+                                    </g>
+
+                                    <g fill="#06090d" stroke="#94a3b8" stroke-width="2">
+                                        <circle cx="20" cy="44" r="9"/>
+                                        <circle cx="700" cy="44" r="9"/>
+                                        <circle cx="20" cy="372" r="9"/>
+                                        <circle cx="700" cy="372" r="9"/>
+                                    </g>
+
+                                    <rect x="12" y="34" width="696" height="348" rx="4" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>
+                                </g>
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- ====================================================
+                     СЦЕНА 02: БЕЛАЯ МАКЕТКА + DIP MCU + ПРОВОДА + КОД
+                     ==================================================== -->
+                <div class="scene" id="scene2">
+                    <svg class="scene-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                        <g filter="url(#cardShadow)">
+                            <rect x="615" y="160" width="860" height="580" rx="34" fill="#ffffff" stroke="rgba(15,23,42,0.06)" stroke-width="1.5"/>
+                        </g>
+
+                        <g id="s2-root" transform="translate(1040,450) scale(1) translate(-1040,-450)">
+                            <g transform="translate(675, 235)">
+                                <rect x="0" y="0" width="720" height="460" rx="20" fill="url(#breadboardTop)" stroke="#d5dce6" stroke-width="2" filter="url(#softShadowSm)"/>
+                                <line x1="24" y1="230" x2="696" y2="230" stroke="#d8dfe8" stroke-width="10"/>
+                                <line x1="24" y1="230" x2="696" y2="230" stroke="#c2ccd8" stroke-width="2" stroke-dasharray="14 10"/>
+                                <line x1="24" y1="32" x2="696" y2="32" stroke="#ef4444" stroke-width="2" opacity="0.45"/>
+                                <line x1="24" y1="52" x2="696" y2="52" stroke="#3b82f6" stroke-width="2" opacity="0.45"/>
+                                <line x1="24" y1="408" x2="696" y2="408" stroke="#ef4444" stroke-width="2" opacity="0.45"/>
+                                <line x1="24" y1="428" x2="696" y2="428" stroke="#3b82f6" stroke-width="2" opacity="0.45"/>
+                                <g fill="#9aa6b5" opacity="0.65">
+                                    <g id="bb-holes-top"></g>
+                                    <g id="bb-holes-bot"></g>
+                                </g>
+                            </g>
+
+                            <g fill="none" stroke-width="7.5" stroke-linecap="round" filter="url(#softShadowSm)">
+                                <path class="s2-wire" d="M 760 310 C 820 185, 940 185, 1000 310" stroke="#ef4444"/>
+                                <path class="s2-wire" d="M 800 370 C 880 485, 990 480, 1060 360" stroke="#f59e0b"/>
+                                <path class="s2-wire" d="M 850 470 C 900 565, 1020 565, 1080 455" stroke="#10b981"/>
+                                <path class="s2-wire" d="M 920 550 C 980 620, 1100 610, 1140 520" stroke="#38bdf8"/>
+                                <path class="s2-wire" d="M 760 520 C 790 620, 900 640, 960 560" stroke="#8b5cf6"/>
+                                <path class="s2-wire" d="M 1080 260 C 1160 190, 1240 230, 1275 315" stroke="#f97316"/>
+                                <path class="s2-wire" d="M 1100 400 C 1180 470, 1250 430, 1290 360" stroke="#06b6d4"/>
+                            </g>
+
+                            <g transform="translate(820, 395)">
+                                <rect x="-8" y="0" width="16" height="22" rx="8" fill="#ef4444"/>
+                                <circle class="s2-led-red" cx="0" cy="-6" r="14" fill="rgba(239,68,68,0.45)" filter="url(#glowAmber)"/>
+                                <line x1="-4" y1="22" x2="-4" y2="40" stroke="#94a3b8" stroke-width="3"/>
+                                <line x1="4" y1="22" x2="4" y2="40" stroke="#94a3b8" stroke-width="3"/>
+                            </g>
+                            <g transform="translate(885, 395)">
+                                <rect x="-8" y="0" width="16" height="22" rx="8" fill="#10b981"/>
+                                <circle class="s2-led-green" cx="0" cy="-6" r="14" fill="rgba(16,185,129,0.45)" filter="url(#glowGreen)"/>
+                                <line x1="-4" y1="22" x2="-4" y2="40" stroke="#94a3b8" stroke-width="3"/>
+                                <line x1="4" y1="22" x2="4" y2="40" stroke="#94a3b8" stroke-width="3"/>
+                            </g>
+
+                            <g transform="translate(1225, 385)">
+                                <rect x="-18" y="0" width="36" height="36" rx="6" fill="#1e293b"/>
+                                <circle cx="0" cy="18" r="10" fill="#38bdf8"/>
+                            </g>
+
+                            <g id="s2-dip-mcu" transform="translate(950, 340)">
+                                <rect x="0" y="0" width="180" height="220" rx="10" fill="url(#mcuMetal)" stroke="#f59e0b" stroke-width="2.6" filter="url(#softShadowSm)"/>
+                                <g fill="url(#mcuGold)">
+                                    <rect x="-16" y="20" width="16" height="9" rx="2"/>
+                                    <rect x="-16" y="44" width="16" height="9" rx="2"/>
+                                    <rect x="-16" y="68" width="16" height="9" rx="2"/>
+                                    <rect x="-16" y="92" width="16" height="9" rx="2"/>
+                                    <rect x="-16" y="116" width="16" height="9" rx="2"/>
+                                    <rect x="-16" y="140" width="16" height="9" rx="2"/>
+                                    <rect x="-16" y="164" width="16" height="9" rx="2"/>
+                                    <rect x="-16" y="188" width="16" height="9" rx="2"/>
+                                    <rect x="180" y="20" width="16" height="9" rx="2"/>
+                                    <rect x="180" y="44" width="16" height="9" rx="2"/>
+                                    <rect x="180" y="68" width="16" height="9" rx="2"/>
+                                    <rect x="180" y="92" width="16" height="9" rx="2"/>
+                                    <rect x="180" y="116" width="16" height="9" rx="2"/>
+                                    <rect x="180" y="140" width="16" height="9" rx="2"/>
+                                    <rect x="180" y="164" width="16" height="9" rx="2"/>
+                                    <rect x="180" y="188" width="16" height="9" rx="2"/>
+                                </g>
+                                <rect x="22" y="22" width="136" height="176" rx="6" fill="#0a0e14" stroke="rgba(255,255,255,0.14)"/>
+                                <text x="42" y="76" fill="#ffc107" font-family="JetBrains Mono, monospace" font-size="18" font-weight="700">MCU-CORE</text>
+                                <text x="42" y="102" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="12">DIP-28 // 32-BIT</text>
+                                <text x="42" y="128" fill="#6ee7b7" font-family="JetBrains Mono, monospace" font-size="11">STATUS: ACTIVE</text>
+                                <circle class="s2-mcu-led" cx="145" cy="42" r="6" fill="#f59e0b"/>
+                            </g>
+
+                            <g class="s2-code" transform="translate(1085, 132) skewY(-6)">
+                                <rect x="0" y="0" width="340" height="210" rx="16" fill="#0b1018" stroke="rgba(245,158,11,0.38)" stroke-width="2" filter="url(#softShadowSm)"/>
+                                <rect x="0" y="0" width="340" height="34" rx="16" fill="#141b26"/>
+                                <circle cx="20" cy="17" r="5" fill="#ef4444"/>
+                                <circle cx="38" cy="17" r="5" fill="#f59e0b"/>
+                                <circle cx="56" cy="17" r="5" fill="#10b981"/>
+                                <text x="76" y="21" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="11">firmware.ino // UPLOADING</text>
+                                <g font-family="JetBrains Mono, monospace" font-size="12.5">
+                                    <text class="s2-codeline" x="18" y="64" fill="#38bdf8">#include &lt;ITFLYMODE.h&gt;</text>
+                                    <text class="s2-codeline" x="18" y="90" fill="#94a3b8">void <tspan fill="#ffc107">setup</tspan>() {</text>
+                                    <text class="s2-codeline" x="34" y="116" fill="#6ee7b7">  mcu.init(240MHz);</text>
+                                    <text class="s2-codeline" x="34" y="142" fill="#e2e8f0">  gpio.pinMode(LED, OUT);</text>
+                                    <text class="s2-codeline" x="18" y="168" fill="#94a3b8">}</text>
+                                    <text class="s2-codeline" x="18" y="194" fill="#ffc107">// Flash: 100% OK // LIVE</text>
+                                </g>
+                                <circle class="s2-pulse" cx="20" cy="190" r="4" fill="#ffc107"/>
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- ====================================================
+                     СЦЕНА 03: РЕАЛИСТИЧНАЯ ЧЁРНАЯ ПЛАТА + СТУДИЙНЫЙ ПАЯЛЬНИК (БЕЗ РУКИ)
+                     ==================================================== -->
+                <div class="scene" id="scene3">
+                    <svg class="scene-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Студийная подложка-карточка для глубокой тени -->
+                        <g filter="url(#cardShadow)">
+                            <rect x="630" y="140" width="880" height="620" rx="36" fill="#ffffff" stroke="rgba(15,23,42,0.06)" stroke-width="1.5"/>
+                        </g>
+
+                        <g id="s3-root" transform="translate(1040,450) scale(1) translate(-1040,-450)">
+                            <!-- Плата в лёгкой студийной перспективе -->
+                            <g transform="translate(665, 190) rotate(-1.2)">
+                                <!-- Глубокая тень под платой -->
+                                <rect x="-6" y="10" width="770" height="530" rx="26" fill="rgba(15,23,42,0.35)" filter="url(#pcbShadow)"/>
+
+                                <!-- Матовая чёрная плата -->
+                                <rect x="0" y="0" width="760" height="520" rx="22" fill="url(#blackPcb)" stroke="rgba(148,163,184,0.32)" stroke-width="2"/>
+                                <rect x="0" y="0" width="760" height="520" rx="22" fill="url(#blackPcbSheen)"/>
+                                <rect x="0" y="0" width="760" height="520" rx="22" fill="url(#pcbGrid)" opacity="0.55"/>
+
+                                <!-- Тонкая внутренняя рамка шелкографии -->
+                                <rect x="22" y="22" width="716" height="476" rx="12" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+
+                                <!-- Медные полигоны / заливки (очень деликатные) -->
+                                <polygon points="35,50 330,50 330,190 210,190 210,275 35,275" fill="rgba(245,158,11,0.035)" stroke="rgba(245,158,11,0.1)" stroke-width="0.8"/>
+                                <polygon points="410,220 725,220 725,470 410,470" fill="rgba(56,189,248,0.03)" stroke="rgba(56,189,248,0.09)" stroke-width="0.8"/>
+
+                                <!-- Шёлкография: маркировка -->
+                                <text x="42" y="42" fill="rgba(255,255,255,0.55)" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.4">ITFLYMODE // BLACK PCB REV 2.4 // 6-LAYER ENIG // SMD ASSEMBLY</text>
+
+                                <!-- ============================================
+                                     ДОРОЖКИ РАЗНОЙ ТОЛЩИНЫ (МЕДЬ / ЗОЛОТО / ЦИАН)
+                                     ============================================ -->
+                                <!-- Сверхтолстые силовые шины (золото/янтарь) -->
+                                <g fill="none" stroke="#f59e0b" stroke-linecap="round" stroke-linejoin="round">
+                                    <path class="s3-trace" d="M 52 96 H 205 V 152 H 390 V 104 H 690" stroke-width="12"/>
+                                    <path class="s3-trace" d="M 58 430 H 230 V 352 H 470 V 436 H 690" stroke-width="12"/>
+                                    <path class="s3-trace" d="M 190 62 V 195 H 300" stroke-width="10"/>
+                                    <path class="s3-trace" d="M 520 80 V 210 H 668" stroke-width="10"/>
+                                </g>
+
+                                <!-- Средние силовые / сигнальные (янтарь потемнее) -->
+                                <g fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round" opacity="0.92">
+                                    <path class="s3-trace" d="M 78 145 H 178 V 248 H 330 V 172 H 505 V 118 H 655" stroke-width="6"/>
+                                    <path class="s3-trace" d="M 82 305 H 190 V 370 H 340 V 295 H 495 V 382 H 680" stroke-width="6"/>
+                                    <path class="s3-trace" d="M 245 58 V 130 H 410 V 235 H 575 V 155 H 682" stroke-width="6"/>
+                                </g>
+
+                                <!-- Тонкие дифференциальные пары (голубые/циан) -->
+                                <g fill="none" stroke="#38bdf8" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+                                    <path class="s3-trace" d="M 108 188 H 158 V 276 H 275 V 205 H 355" stroke-width="2.2"/>
+                                    <path class="s3-trace" d="M 108 196 H 164 V 284 H 281 V 213 H 355" stroke-width="2.2"/>
+                                    <path class="s3-trace" d="M 425 210 H 510 V 150 H 605" stroke-width="2.2"/>
+                                    <path class="s3-trace" d="M 425 218 H 516 V 158 H 605" stroke-width="2.2"/>
+                                    <path class="s3-trace" d="M 410 318 H 495 V 395 H 610" stroke-width="2.2"/>
+                                    <path class="s3-trace" d="M 410 326 H 501 V 403 H 610" stroke-width="2.2"/>
+                                </g>
+
+                                <!-- Тонкие линии данных (золотистые) -->
+                                <g fill="none" stroke="#ffc107" stroke-linecap="round" stroke-linejoin="round" opacity="0.85">
+                                    <path class="s3-trace" d="M 132 272 H 265 V 180 H 415 V 290 H 555" stroke-width="3.4"/>
+                                    <path class="s3-trace" d="M 345 72 V 158 H 500 V 312 H 625" stroke-width="3.4"/>
+                                    <path class="s3-trace" d="M 198 365 H 352 V 305 H 485" stroke-width="3.4"/>
+                                    <path class="s3-trace" d="M 560 258 H 648 V 195" stroke-width="3.4"/>
+                                </g>
+
+                                <!-- ============================================
+                                     КОМПОНЕНТЫ (ВЫСОКАЯ ДЕТАЛИЗАЦИЯ)
+                                     ============================================ -->
+                                <!-- Центральный QFP-48/64 MCU (фокус) -->
+                                <g id="s3-mcu" transform="translate(315, 155)">
+                                    <rect x="0" y="0" width="126" height="126" rx="6" fill="url(#chipEpoxy)" stroke="#ffc107" stroke-width="2.2"/>
+                                    <rect x="15" y="15" width="96" height="96" rx="3" fill="#0a0e14" stroke="rgba(255,255,255,0.16)"/>
+                                    <circle cx="24" cy="24" r="4" fill="#ffc107"/>
+                                    <text x="38" y="60" fill="#ffc107" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700">MCU-240</text>
+                                    <text x="30" y="78" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="8.5">QFP-64 // 32-BIT</text>
+                                    <!-- Ножки QFP с 4 сторон (золотые) -->
+                                    <g fill="#eab308">
+                                        <!-- Верх -->
+                                        <rect x="14" y="-8" width="4" height="8"/><rect x="23" y="-8" width="4" height="8"/><rect x="32" y="-8" width="4" height="8"/>
+                                        <rect x="41" y="-8" width="4" height="8"/><rect x="50" y="-8" width="4" height="8"/><rect x="59" y="-8" width="4" height="8"/>
+                                        <rect x="68" y="-8" width="4" height="8"/><rect x="77" y="-8" width="4" height="8"/><rect x="86" y="-8" width="4" height="8"/>
+                                        <rect x="95" y="-8" width="4" height="8"/><rect x="104" y="-8" width="4" height="8"/>
+                                        <!-- Низ -->
+                                        <rect x="14" y="126" width="4" height="8"/><rect x="23" y="126" width="4" height="8"/><rect x="32" y="126" width="4" height="8"/>
+                                        <rect x="41" y="126" width="4" height="8"/><rect x="50" y="126" width="4" height="8"/><rect x="59" y="126" width="4" height="8"/>
+                                        <rect x="68" y="126" width="4" height="8"/><rect x="77" y="126" width="4" height="8"/><rect x="86" y="126" width="4" height="8"/>
+                                        <rect x="95" y="126" width="4" height="8"/><rect x="104" y="126" width="4" height="8"/>
+                                        <!-- Лево -->
+                                        <rect x="-8" y="14" width="8" height="4"/><rect x="-8" y="23" width="8" height="4"/><rect x="-8" y="32" width="8" height="4"/>
+                                        <rect x="-8" y="41" width="8" height="4"/><rect x="-8" y="50" width="8" height="4"/><rect x="-8" y="59" width="8" height="4"/>
+                                        <rect x="-8" y="68" width="8" height="4"/><rect x="-8" y="77" width="8" height="4"/><rect x="-8" y="86" width="8" height="4"/>
+                                        <rect x="-8" y="95" width="8" height="4"/><rect x="-8" y="104" width="8" height="4"/>
+                                        <!-- Право -->
+                                        <rect x="126" y="14" width="8" height="4"/><rect x="126" y="23" width="8" height="4"/><rect x="126" y="32" width="8" height="4"/>
+                                        <rect x="126" y="41" width="8" height="4"/><rect x="126" y="50" width="8" height="4"/><rect x="126" y="59" width="8" height="4"/>
+                                        <rect x="126" y="68" width="8" height="4"/><rect x="126" y="77" width="8" height="4"/><rect x="126" y="86" width="8" height="4"/>
+                                        <rect x="126" y="95" width="8" height="4"/><rect x="126" y="104" width="8" height="4"/>
+                                    </g>
+                                    <!-- Блик на корпусе -->
+                                    <path d="M 4 4 H 122" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+                                </g>
+
+                                <!-- SOIC-8 U1 (слева вверху) -->
+                                <g transform="translate(118, 76)">
+                                    <rect x="-2" y="4" width="96" height="66" rx="4" fill="rgba(0,0,0,0.4)"/>
+                                    <rect x="0" y="0" width="96" height="66" rx="4" fill="url(#chipEpoxy)" stroke="#94a3b8" stroke-width="1.4"/>
+                                    <rect x="15" y="14" width="66" height="38" fill="#0b0f15" stroke="rgba(255,255,255,0.12)"/>
+                                    <circle cx="22" cy="21" r="2.5" fill="#eab308"/>
+                                    <g fill="url(#solderSilver)">
+                                        <rect x="-10" y="10" width="10" height="6" rx="1"/>
+                                        <rect x="-10" y="22" width="10" height="6" rx="1"/>
+                                        <rect x="-10" y="34" width="10" height="6" rx="1"/>
+                                        <rect x="-10" y="46" width="10" height="6" rx="1"/>
+                                        <rect x="96" y="10" width="10" height="6" rx="1"/>
+                                        <rect x="96" y="22" width="10" height="6" rx="1"/>
+                                        <rect x="96" y="34" width="10" height="6" rx="1"/>
+                                        <rect x="96" y="46" width="10" height="6" rx="1"/>
+                                    </g>
+                                    <text x="22" y="-5" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">SOIC-8</text>
+                                    <text x="34" y="38" fill="#ffc107" font-family="JetBrains Mono, monospace" font-size="10">U1</text>
+                                </g>
+
+                                <!-- SOIC-16 U2 (справа) -->
+                                <g transform="translate(530, 145)">
+                                    <rect x="-2" y="4" width="106" height="86" rx="4" fill="rgba(0,0,0,0.4)"/>
+                                    <rect x="0" y="0" width="106" height="86" rx="4" fill="url(#chipEpoxy)" stroke="#38bdf8" stroke-width="1.4"/>
+                                    <rect x="16" y="15" width="74" height="56" fill="#0b0f15" stroke="rgba(255,255,255,0.12)"/>
+                                    <circle cx="24" cy="23" r="2.5" fill="#38bdf8"/>
+                                    <g fill="url(#solderSilver)">
+                                        <rect x="-10" y="12" width="10" height="6" rx="1"/>
+                                        <rect x="-10" y="24" width="10" height="6" rx="1"/>
+                                        <rect x="-10" y="36" width="10" height="6" rx="1"/>
+                                        <rect x="-10" y="48" width="10" height="6" rx="1"/>
+                                        <rect x="-10" y="60" width="10" height="6" rx="1"/>
+                                        <rect x="106" y="12" width="10" height="6" rx="1"/>
+                                        <rect x="106" y="24" width="10" height="6" rx="1"/>
+                                        <rect x="106" y="36" width="10" height="6" rx="1"/>
+                                        <rect x="106" y="48" width="10" height="6" rx="1"/>
+                                        <rect x="106" y="60" width="10" height="6" rx="1"/>
+                                    </g>
+                                    <text x="26" y="-5" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">SOIC-16</text>
+                                    <text x="38" y="48" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="10">U2</text>
+                                </g>
+
+                                <!-- SMD резисторы / конденсаторы (много, реалистичные торцы) -->
+                                <!-- Резисторы (тёмный корпус + серебряные торцы) -->
+                                <g>
+                                    <!-- R1..R6 -->
+                                    <g transform="translate(232, 92)">
+                                        <rect x="0" y="0" width="28" height="12" rx="2" fill="#1f2937" stroke="#374151" stroke-width="0.7"/>
+                                        <rect x="0" y="0" width="6" height="12" rx="1" fill="url(#solderSilver)"/>
+                                        <rect x="22" y="0" width="6" height="12" rx="1" fill="url(#solderSilver)"/>
+                                        <text x="8" y="9" fill="#94a3b8" font-family="JetBrains Mono" font-size="6">103</text>
+                                    </g>
+                                    <g transform="translate(232, 112)">
+                                        <rect x="0" y="0" width="28" height="12" rx="2" fill="#1f2937" stroke="#374151" stroke-width="0.7"/>
+                                        <rect x="0" y="0" width="6" height="12" rx="1" fill="url(#solderSilver)"/>
+                                        <rect x="22" y="0" width="6" height="12" rx="1" fill="url(#solderSilver)"/>
+                                    </g>
+                                    <g transform="translate(448, 92)">
+                                        <rect x="0" y="0" width="28" height="12" rx="2" fill="#1f2937" stroke="#374151" stroke-width="0.7"/>
+                                        <rect x="0" y="0" width="6" height="12" rx="1" fill="url(#solderSilver)"/>
+                                        <rect x="22" y="0" width="6" height="12" rx="1" fill="url(#solderSilver)"/>
+                                    </g>
+                                    <g transform="translate(448, 112)">
+                                        <rect x="0" y="0" width="28" height="12" rx="2" fill="#1f2937" stroke="#374151" stroke-width="0.7"/>
+                                        <rect x="0" y="0" width="6" height="12" rx="1" fill="url(#solderSilver)"/>
+                                        <rect x="22" y="0" width="6" height="12" rx="1" fill="url(#solderSilver)"/>
+                                    </g>
+                                    <g transform="translate(250, 318)">
+                                        <rect x="0" y="0" width="28" height="12" rx="2" fill="#1f2937" stroke="#374151" stroke-width="0.7"/>
+                                        <rect x="0" y="0" width="6" height="12" rx="1" fill="url(#solderSilver)"/>
+                                        <rect x="22" y="0" width="6" height="12" rx="1" fill="url(#solderSilver)"/>
+                                    </g>
+                                    <g transform="translate(286, 318)">
+                                        <rect x="0" y="0" width="28" height="12" rx="2" fill="#1f2937" stroke="#374151" stroke-width="0.7"/>
+                                        <rect x="0" y="0" width="6" height="12" rx="1" fill="url(#solderSilver)"/>
+                                        <rect x="22" y="0" width="6" height="12" rx="1" fill="url(#solderSilver)"/>
+                                    </g>
+                                    <g transform="translate(520, 332)">
+                                        <rect x="0" y="0" width="28" height="12" rx="2" fill="#1f2937" stroke="#374151" stroke-width="0.7"/>
+                                        <rect x="0" y="0" width="6" height="12" rx="1" fill="url(#solderSilver)"/>
+                                        <rect x="22" y="0" width="6" height="12" rx="1" fill="url(#solderSilver)"/>
+                                    </g>
+                                    <g transform="translate(556, 332)">
+                                        <rect x="0" y="0" width="28" height="12" rx="2" fill="#1f2937" stroke="#374151" stroke-width="0.7"/>
+                                        <rect x="0" y="0" width="6" height="12" rx="1" fill="url(#solderSilver)"/>
+                                        <rect x="22" y="0" width="6" height="12" rx="1" fill="url(#solderSilver)"/>
+                                    </g>
+
+                                    <!-- MLCC конденсаторы (бежево-коричневые с серебром) -->
+                                    <g transform="translate(365, 92)">
+                                        <rect x="0" y="0" width="24" height="12" rx="1.5" fill="#b45309"/>
+                                        <rect x="0" y="0" width="5" height="12" rx="1" fill="url(#solderSilver)"/>
+                                        <rect x="19" y="0" width="5" height="12" rx="1" fill="url(#solderSilver)"/>
+                                    </g>
+                                    <g transform="translate(365, 112)">
+                                        <rect x="0" y="0" width="24" height="12" rx="1.5" fill="#b45309"/>
+                                        <rect x="0" y="0" width="5" height="12" rx="1" fill="url(#solderSilver)"/>
+                                        <rect x="19" y="0" width="5" height="12" rx="1" fill="url(#solderSilver)"/>
+                                    </g>
+                                    <g transform="translate(535, 275)">
+                                        <rect x="0" y="0" width="24" height="12" rx="1.5" fill="#b45309"/>
+                                        <rect x="0" y="0" width="5" height="12" rx="1" fill="url(#solderSilver)"/>
+                                        <rect x="19" y="0" width="5" height="12" rx="1" fill="url(#solderSilver)"/>
+                                    </g>
+                                    <g transform="translate(535, 295)">
+                                        <rect x="0" y="0" width="24" height="12" rx="1.5" fill="#b45309"/>
+                                        <rect x="0" y="0" width="5" height="12" rx="1" fill="url(#solderSilver)"/>
+                                        <rect x="19" y="0" width="5" height="12" rx="1" fill="url(#solderSilver)"/>
+                                    </g>
+                                    <g transform="translate(130, 355)">
+                                        <rect x="0" y="0" width="24" height="12" rx="1.5" fill="#b45309"/>
+                                        <rect x="0" y="0" width="5" height="12" rx="1" fill="url(#solderSilver)"/>
+                                        <rect x="19" y="0" width="5" height="12" rx="1" fill="url(#solderSilver)"/>
+                                    </g>
+                                    <g transform="translate(162, 355)">
+                                        <rect x="0" y="0" width="24" height="12" rx="1.5" fill="#b45309"/>
+                                        <rect x="0" y="0" width="5" height="12" rx="1" fill="url(#solderSilver)"/>
+                                        <rect x="19" y="0" width="5" height="12" rx="1" fill="url(#solderSilver)"/>
+                                    </g>
+                                </g>
+
+                                <!-- Кварцевый резонатор -->
+                                <g transform="translate(590, 88)">
+                                    <rect x="-2" y="3" width="54" height="26" rx="13" fill="rgba(0,0,0,0.45)"/>
+                                    <rect x="0" y="0" width="54" height="26" rx="13" fill="url(#ironShaft)" stroke="#475569" stroke-width="1.2"/>
+                                    <text x="7" y="16" fill="#1e293b" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700">16.0MHz</text>
+                                </g>
+
+                                <!-- Диод с полосой -->
+                                <g transform="translate(125, 265)">
+                                    <rect x="0" y="0" width="24" height="12" rx="2" fill="#111827" stroke="#374151"/>
+                                    <rect x="0" y="0" width="5" height="12" fill="url(#solderSilver)"/>
+                                    <rect x="19" y="0" width="5" height="12" fill="url(#solderSilver)"/>
+                                    <rect x="14" y="0" width="3" height="12" fill="#e5e7eb"/>
+                                </g>
+
+                                <!-- Разъём с золотыми контактами (справа внизу) -->
+                                <g transform="translate(640, 250)">
+                                    <rect x="0" y="0" width="58" height="86" rx="4" fill="#11161e" stroke="#475569" stroke-width="1.4"/>
+                                    <g fill="#fbbf24">
+                                        <rect x="8" y="10" width="10" height="26" rx="1.5"/>
+                                        <rect x="24" y="10" width="10" height="26" rx="1.5"/>
+                                        <rect x="40" y="10" width="10" height="26" rx="1.5"/>
+                                        <rect x="8" y="48" width="10" height="26" rx="1.5"/>
+                                        <rect x="24" y="48" width="10" height="26" rx="1.5"/>
+                                        <rect x="40" y="48" width="10" height="26" rx="1.5"/>
+                                    </g>
+                                </g>
+
+                                <!-- Переходные отверстия (vias с золотым кольцом) -->
+                                <g fill="#06090d" stroke="#fbbf24" stroke-width="1.8">
+                                    <circle cx="205" cy="152" r="5.5"/>
+                                    <circle cx="390" cy="152" r="5.5"/>
+                                    <circle cx="390" cy="104" r="5.5"/>
+                                    <circle cx="230" cy="352" r="5.5"/>
+                                    <circle cx="470" cy="352" r="5.5"/>
+                                    <circle cx="470" cy="436" r="5.5"/>
+                                    <circle cx="330" cy="248" r="5"/>
+                                    <circle cx="330" cy="172" r="5"/>
+                                    <circle cx="505" cy="172" r="5"/>
+                                    <circle cx="340" cy="370" r="5"/>
+                                    <circle cx="495" cy="295" r="5"/>
+                                    <circle cx="500" cy="158" r="5"/>
+                                    <circle cx="575" cy="235" r="5"/>
+                                    <circle cx="645" cy="195" r="5"/>
+                                    <circle cx="555" cy="290" r="5"/>
+                                    <circle cx="605" cy="150" r="4.5"/>
+                                    <circle cx="485" cy="305" r="4.5"/>
+                                    <circle cx="352" cy="305" r="4.5"/>
+                                    <circle cx="275" cy="205" r="4.5"/>
+                                    <circle cx="158" cy="276" r="4.5"/>
+                                </g>
+
+                                <!-- Монтажные отверстия по углам -->
+                                <g>
+                                    <circle cx="30" cy="52" r="11" fill="#06090d" stroke="#94a3b8" stroke-width="2"/>
+                                    <circle cx="30" cy="52" r="5" fill="#1e293b"/>
+                                    <circle cx="730" cy="52" r="11" fill="#06090d" stroke="#94a3b8" stroke-width="2"/>
+                                    <circle cx="730" cy="52" r="5" fill="#1e293b"/>
+                                    <circle cx="30" cy="468" r="11" fill="#06090d" stroke="#94a3b8" stroke-width="2"/>
+                                    <circle cx="30" cy="468" r="5" fill="#1e293b"/>
+                                    <circle cx="730" cy="468" r="11" fill="#06090d" stroke="#94a3b8" stroke-width="2"/>
+                                    <circle cx="730" cy="468" r="5" fill="#1e293b"/>
+                                </g>
+
+                                <!-- Мелкие шелкографические обозначения компонентов -->
+                                <g fill="rgba(255,255,255,0.45)" font-family="JetBrains Mono, monospace" font-size="7.5">
+                                    <text x="238" y="88">R1</text>
+                                    <text x="238" y="130">R2</text>
+                                    <text x="454" y="88">R3</text>
+                                    <text x="454" y="130">R4</text>
+                                    <text x="368" y="88">C1</text>
+                                    <text x="368" y="130">C2</text>
+                                    <text x="540" y="270">C3</text>
+                                    <text x="540" y="310">C4</text>
+                                    <text x="135" y="350">C5</text>
+                                    <text x="167" y="350">C6</text>
+                                    <text x="255" y="342">R5</text>
+                                    <text x="291" y="342">R6</text>
+                                    <text x="525" y="358">R7</text>
+                                    <text x="561" y="358">R8</text>
+                                    <text x="130" y="260">D1</text>
+                                    <text x="622" y="86">Y1</text>
+                                    <text x="646" y="242">J1</text>
+                                </g>
+
+                                <!-- ============================================
+                                     ТОЧКИ ПАЙКИ (ПОЯВЛЯЮТСЯ ПО МЕРЕ ПРОХОДА ПАЯЛЬНИКА)
+                                     ============================================ -->
+                                <g filter="url(#glowAmber)">
+                                    <!-- Точки на выводах SMD и разъёма -->
+                                    <circle class="s3-pt" cx="240" cy="98" r="0" fill="url(#moltenGrad)"/>
+                                    <circle class="s3-pt" cx="240" cy="118" r="0" fill="url(#moltenGrad)"/>
+                                    <circle class="s3-pt" cx="456" cy="98" r="0" fill="url(#moltenGrad)"/>
+                                    <circle class="s3-pt" cx="456" cy="118" r="0" fill="url(#moltenGrad)"/>
+                                    <circle class="s3-pt" cx="373" cy="98" r="0" fill="url(#moltenGrad)"/>
+                                    <circle class="s3-pt" cx="373" cy="118" r="0" fill="url(#moltenGrad)"/>
+                                    <circle class="s3-pt" cx="543" cy="281" r="0" fill="url(#moltenGrad)"/>
+                                    <circle class="s3-pt" cx="543" cy="301" r="0" fill="url(#moltenGrad)"/>
+                                    <circle class="s3-pt" cx="262" cy="324" r="0" fill="url(#moltenGrad)"/>
+                                    <circle class="s3-pt" cx="298" cy="324" r="0" fill="url(#moltenGrad)"/>
+                                    <circle class="s3-pt" cx="532" cy="338" r="0" fill="url(#moltenGrad)"/>
+                                    <circle class="s3-pt" cx="568" cy="338" r="0" fill="url(#moltenGrad)"/>
+                                    <!-- На QFP ножках -->
+                                    <circle class="s3-pt" cx="329" cy="147" r="0" fill="url(#moltenGrad)"/>
+                                    <circle class="s3-pt" cx="355" cy="147" r="0" fill="url(#moltenGrad)"/>
+                                    <circle class="s3-pt" cx="381" cy="147" r="0" fill="url(#moltenGrad)"/>
+                                    <circle class="s3-pt" cx="329" cy="289" r="0" fill="url(#moltenGrad)"/>
+                                    <circle class="s3-pt" cx="355" cy="289" r="0" fill="url(#moltenGrad)"/>
+                                    <circle class="s3-pt" cx="381" cy="289" r="0" fill="url(#moltenGrad)"/>
+                                    <!-- На разъёме -->
+                                    <circle class="s3-pt" cx="653" cy="272" r="0" fill="url(#moltenGrad)"/>
+                                    <circle class="s3-pt" cx="669" cy="272" r="0" fill="url(#moltenGrad)"/>
+                                    <circle class="s3-pt" cx="685" cy="272" r="0" fill="url(#moltenGrad)"/>
+                                </g>
+
+                                <!-- Дым (тонкие реалистичные завихрения) -->
+                                <g fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="3" stroke-linecap="round">
+                                    <path class="s3-smoke" d="M 356 248 C 338 196, 374 162, 350 112"/>
+                                    <path class="s3-smoke" d="M 384 240 C 402 188, 366 154, 394 104"/>
+                                    <path class="s3-smoke" d="M 458 132 C 440 86, 476 54, 452 12"/>
+                                </g>
+                            </g>
+
+                            <!-- ============================================
+                                 РЕАЛИСТИЧНЫЙ ПАЯЛЬНИК (БЕЗ РУКИ) — ПАРИТ СВЕРХУ СПРАВА
+                                 ============================================ -->
+                            <g id="s3-iron" transform="translate(1060, 240) rotate(34)" filter="url(#ironShadow)">
+                                <!-- Задняя часть рукоятки (тёмный матовый силикон/пластик) -->
+                                <rect x="0" y="-26" width="180" height="52" rx="18" fill="url(#ironHandle)" stroke="rgba(255,255,255,0.16)" stroke-width="1.4"/>
+                                <!-- Рельефные кольца хвата -->
+                                <g stroke="rgba(0,0,0,0.55)" stroke-width="4" stroke-linecap="round">
+                                    <line x1="30" y1="-24" x2="30" y2="24"/>
+                                    <line x1="52" y1="-24" x2="52" y2="24"/>
+                                    <line x1="74" y1="-24" x2="74" y2="24"/>
+                                    <line x1="96" y1="-24" x2="96" y2="24"/>
+                                </g>
+                                <!-- Блик на рукоятке -->
+                                <rect x="16" y="-20" width="150" height="7" rx="3.5" fill="rgba(255,255,255,0.14)"/>
+
+                                <!-- Металлическая гайка / обойма -->
+                                <rect x="176" y="-20" width="26" height="40" rx="4" fill="url(#ironShaft)" stroke="#475569" stroke-width="1"/>
+                                <g stroke="rgba(0,0,0,0.25)" stroke-width="1.5">
+                                    <line x1="184" y1="-19" x2="184" y2="19"/>
+                                    <line x1="192" y1="-19" x2="192" y2="19"/>
+                                </g>
+
+                                <!-- Стальной стержень -->
+                                <rect x="200" y="-11" width="160" height="22" rx="4" fill="url(#ironShaft)" stroke="#64748b" stroke-width="1"/>
+                                <rect x="202" y="-8" width="155" height="5" rx="2.5" fill="rgba(255,255,255,0.45)"/>
+
+                                <!-- Медный/жаростойкий наконечник -->
+                                <path d="M 358 -9 H 410 L 448 -3 L 460 0 L 448 3 L 410 9 H 358 Z" fill="url(#ironTip)" stroke="#475569" stroke-width="0.8"/>
+                                <!-- Раскалённый кончик жала -->
+                                <circle cx="460" cy="0" r="12" fill="rgba(255,193,7,0.55)" filter="url(#glowAmber)"/>
+                                <circle cx="460" cy="0" r="5.5" fill="#fff7cc"/>
+                                <circle cx="460" cy="0" r="2.5" fill="#ffffff"/>
+                            </g>
+
+                            <!-- HUD-панель статуса пайки -->
+                            <g class="s3-hud" transform="translate(705, 172)" font-family="JetBrains Mono, monospace">
+                                <rect x="0" y="0" width="206" height="88" rx="9" fill="rgba(7,12,19,0.92)" stroke="rgba(255,193,7,0.55)" stroke-width="1.4"/>
+                                <text x="12" y="22" fill="#ffc107" font-size="10.5" font-weight="700">SOLDERING // LIVE TELEMETRY</text>
+                                <text x="12" y="44" fill="#e2e8f0" font-size="12">TIP TEMP: 345 °C</text>
+                                <text x="12" y="63" fill="#10b981" font-size="10.5">FLUX: ACTIVE // ENIG 1.6mm</text>
+                                <rect x="12" y="72" width="182" height="6" rx="3" fill="rgba(255,255,255,0.12)"/>
+                                <rect class="s3-temp-bar" x="12" y="72" width="130" height="6" rx="3" fill="#ffc107"/>
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- ====================================================
+                     СЦЕНА 04: CAD-ИНТЕРФЕЙС КОРПУСА
+                     ==================================================== -->
+                <div class="scene" id="scene4">
+                    <svg class="scene-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                        <g id="s4-left-pcb" transform="translate(340, 470) scale(0.62)" filter="url(#blurBg)" opacity="0.55">
+                            <rect x="-260" y="-170" width="520" height="340" rx="18" fill="url(#blackPcb)" stroke="rgba(245,158,11,0.45)" stroke-width="3"/>
+                            <path d="M -200 -80 H 40 V 0 H 190" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round"/>
+                            <path d="M -200 60 H -20 V -20 H 170" fill="none" stroke="#fbbf24" stroke-width="6" stroke-linecap="round"/>
+                            <rect x="-140" y="-30" width="90" height="60" rx="6" fill="#121822" stroke="#f59e0b" stroke-width="2"/>
+                        </g>
+
+                        <g class="s4-cad-window" filter="url(#cardShadow)">
+                            <rect x="670" y="145" width="800" height="610" rx="26" fill="#0d121a" stroke="rgba(245,158,11,0.38)" stroke-width="2"/>
+                            <rect x="670" y="145" width="800" height="46" rx="26" fill="#151c27"/>
+                            <circle cx="700" cy="168" r="5.5" fill="#ef4444"/>
+                            <circle cx="720" cy="168" r="5.5" fill="#f59e0b"/>
+                            <circle cx="740" cy="168" r="5.5" fill="#10b981"/>
+                            <text x="770" y="172" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="12">CAD // PARAMETRIC ENCLOSURE — ITFLYMODE REV 2.4</text>
+
+                            <rect x="690" y="210" width="165" height="520" rx="12" fill="#111722" stroke="rgba(255,255,255,0.06)"/>
+                            <text x="706" y="236" fill="#f59e0b" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">FEATURE TREE</text>
+                            <g font-family="JetBrains Mono, monospace" font-size="11" fill="#94a3b8">
+                                <text x="706" y="266">▸ Base Extrude</text>
+                                <text x="706" y="292" fill="#38bdf8">▸ Shell 2.4mm</text>
+                                <text x="706" y="318" fill="#38bdf8">▸ Fillet R3.5</text>
+                                <text x="706" y="344">▸ M3 Bosses ×4</text>
+                                <text x="706" y="370">▸ Vent Slots ×12</text>
+                                <text x="706" y="396" fill="#fbbf24">▸ Screen Cutout</text>
+                                <text x="706" y="422">▸ USB / Power</text>
+                                <text x="706" y="454" fill="#10b981">// SOLID: VALID</text>
+                                <text x="706" y="480" fill="#10b981">// TOL: ±0.1mm</text>
+                            </g>
+
+                            <rect x="1280" y="210" width="170" height="240" rx="12" fill="#111722" stroke="rgba(255,255,255,0.06)"/>
+                            <text x="1296" y="236" fill="#f59e0b" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">PROPERTIES</text>
+                            <g font-family="JetBrains Mono, monospace" font-size="11" fill="#94a3b8">
+                                <text x="1296" y="266">W: 84.5 mm</text>
+                                <text x="1296" y="292">D: 56.0 mm</text>
+                                <text x="1296" y="318">H: 28.4 mm</text>
+                                <text x="1296" y="344">Wall: 2.4 mm</text>
+                                <text x="1296" y="370">M3 × 4</text>
+                                <text x="1296" y="396" fill="#38bdf8">STL READY</text>
+                            </g>
+                        </g>
+
+                        <g id="s4-root" transform="translate(1040, 450) scale(1)">
+                            <ellipse cx="0" cy="190" rx="240" ry="52" fill="rgba(56,189,248,0.08)" stroke="rgba(56,189,248,0.25)" stroke-dasharray="6 6"/>
+                            <g id="s4-part">
+                                <polygon points="-215,20 -165,-105 0,-175 165,-105 215,20 165,140 0,195 -165,140"
+                                         fill="url(#enclosureBody)" stroke="#f59e0b" stroke-width="3" filter="url(#softShadowSm)"/>
+                                <polygon points="-215,20 -165,-105 0,-175 165,-105 215,20 0,95"
+                                         fill="url(#enclosureTop)" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" opacity="0.92"/>
+                                <polygon points="-160,15 -130,-78 0,-130 130,-78 160,15 130,102 0,142 -130,102"
+                                         fill="none" stroke="rgba(56,189,248,0.55)" stroke-width="2.2"/>
+                                <g stroke="rgba(56,189,248,0.4)" stroke-width="1.6">
+                                    <line x1="-130" y1="-78" x2="130" y2="102"/>
+                                    <line x1="130" y1="-78" x2="-130" y2="102"/>
+                                    <line x1="0" y1="-130" x2="0" y2="142"/>
+                                    <line x1="-160" y1="15" x2="160" y2="15"/>
+                                </g>
+                                <g fill="#0d121a" stroke="#ffc107" stroke-width="2.4">
+                                    <circle cx="-108" cy="-46" r="15"/>
+                                    <circle cx="108" cy="-46" r="15"/>
+                                    <circle cx="-108" cy="78" r="15"/>
+                                    <circle cx="108" cy="78" r="15"/>
+                                </g>
+                                <g fill="none" stroke="#38bdf8" stroke-width="1.5">
+                                    <circle cx="-108" cy="-46" r="7"/>
+                                    <circle cx="108" cy="-46" r="7"/>
+                                    <circle cx="-108" cy="78" r="7"/>
+                                    <circle cx="108" cy="78" r="7"/>
+                                </g>
+                                <polygon class="s4-core-cut" points="-84,-18 0,-60 84,-18 0,24"
+                                         fill="#070a0f" stroke="#38bdf8" stroke-width="2.5"/>
+                                <g fill="#f59e0b">
+                                    <rect x="-58" y="76" width="12" height="5" rx="1"/>
+                                    <rect x="-38" y="76" width="12" height="5" rx="1"/>
+                                    <rect x="-18" y="76" width="12" height="5" rx="1"/>
+                                    <rect x="2" y="76" width="12" height="5" rx="1"/>
+                                    <rect x="22" y="76" width="12" height="5" rx="1"/>
+                                    <rect x="42" y="76" width="12" height="5" rx="1"/>
+                                </g>
+                            </g>
+
+                            <g class="s4-dims" font-family="JetBrains Mono, monospace" font-size="13" fill="#cbd5e1">
+                                <line x1="-245" y1="-125" x2="245" y2="-125" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="5 5"/>
+                                <rect x="-90" y="-145" width="180" height="28" rx="6" fill="#0d121a" stroke="rgba(245,158,11,0.45)"/>
+                                <text x="-66" y="-126" fill="#fbbf24" font-weight="700">W 84.5 mm</text>
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- ====================================================
+                     СЦЕНА 05: ОТКРЫТЫЙ 3D-ПРИНТЕР
+                     ==================================================== -->
+                <div class="scene" id="scene5">
+                    <svg class="scene-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                        <g filter="url(#cardShadow)">
+                            <rect x="615" y="150" width="860" height="600" rx="34" fill="#ffffff" stroke="rgba(15,23,42,0.06)" stroke-width="1.5"/>
+                        </g>
+
+                        <g id="s5-root" transform="translate(1040, 450)">
+                            <g transform="translate(-395, -275)">
+                                <rect x="35" y="40" width="22" height="520" fill="url(#metalLight)" stroke="#64748b"/>
+                                <rect x="633" y="40" width="22" height="520" fill="url(#metalLight)" stroke="#64748b"/>
+                                <rect x="30" y="30" width="630" height="24" rx="6" fill="#1e293b" stroke="#475569"/>
+                                <rect x="15" y="535" width="660" height="30" rx="8" fill="#111827"/>
+                                <rect x="57" y="150" width="576" height="14" rx="7" fill="#334155" stroke="#64748b"/>
+                                <rect x="616" y="170" width="10" height="350" fill="#94a3b8"/>
+
+                                <g transform="translate(540, 15)">
+                                    <circle cx="55" cy="55" r="52" fill="#161c24" stroke="#f59e0b" stroke-width="3"/>
+                                    <circle class="s5-spool" cx="55" cy="55" r="34" fill="none" stroke="#ffc107" stroke-width="11" stroke-dasharray="10 7"/>
+                                    <circle cx="55" cy="55" r="15" fill="#090d12"/>
+                                </g>
+                                <path d="M 595 70 C 430 95, 310 140, 250 190" fill="none" stroke="url(#filament)" stroke-width="9" stroke-linecap="round"/>
+                                <path d="M 595 70 C 430 95, 310 140, 250 190" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
+
+                                <g class="s5-head" transform="translate(175, 95)">
+                                    <rect x="0" y="0" width="96" height="90" rx="12" fill="#151a21" stroke="rgba(255,255,255,0.2)" stroke-width="2.4" filter="url(#softShadowSm)"/>
+                                    <circle class="s5-fan" cx="48" cy="45" r="26" fill="none" stroke="#94a3b8" stroke-width="4" stroke-dasharray="12 8"/>
+                                    <rect x="30" y="90" width="36" height="34" fill="#262d36" stroke="#555"/>
+                                    <polygon points="34,124 62,124 54,160 42,160" fill="#f59e0b"/>
+                                    <circle cx="48" cy="158" r="14" fill="rgba(255,193,7,0.55)" filter="url(#glowAmber)"/>
+                                </g>
+
+                                <rect x="95" y="450" width="450" height="20" rx="6" fill="#1f2937" stroke="rgba(255,255,255,0.16)"/>
+                                <line x1="130" y1="470" x2="130" y2="535" stroke="#64748b" stroke-width="8"/>
+                                <line x1="510" y1="470" x2="510" y2="535" stroke="#64748b" stroke-width="8"/>
+
+                                <g transform="translate(320, 450)">
+                                    <polygon points="-140,0 140,0 115,-70 -115,-70" fill="url(#enclosureBody)" stroke="#f59e0b" stroke-width="2"/>
+                                    <g class="s5-layers">
+                                        <rect class="s5-layer" x="-120" y="-14" width="240" height="12" rx="3" fill="url(#layerGrad)"/>
+                                        <rect class="s5-layer" x="-116" y="-28" width="232" height="12" rx="3" fill="url(#layerGrad)"/>
+                                        <rect class="s5-layer" x="-112" y="-42" width="224" height="12" rx="3" fill="url(#layerGrad)"/>
+                                        <rect class="s5-layer" x="-108" y="-56" width="216" height="12" rx="3" fill="url(#layerGrad)"/>
+                                        <rect class="s5-layer" x="-104" y="-70" width="208" height="12" rx="3" fill="url(#layerGrad)"/>
+                                        <rect class="s5-layer" x="-100" y="-84" width="200" height="12" rx="3" fill="url(#layerGrad)"/>
+                                        <rect class="s5-layer" x="-96" y="-98" width="192" height="12" rx="3" fill="url(#layerGrad)"/>
+                                    </g>
+                                </g>
+
+                                <rect x="30" y="575" width="310" height="34" rx="17" fill="rgba(255,255,255,0.08)" stroke="rgba(245,158,11,0.35)"/>
+                                <text x="50" y="597" fill="#fbbf24" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">OPEN 3D PRINTER // LAYER 184/184 // PLA+ 215°C</text>
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- ====================================================
+                     СЦЕНА 06: СБОРКА + ТЕСТ
+                     ==================================================== -->
+                <div class="scene" id="scene6">
+                    <svg class="scene-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                        <g filter="url(#cardShadow)">
+                            <rect x="615" y="150" width="860" height="600" rx="34" fill="#ffffff" stroke="rgba(15,23,42,0.06)" stroke-width="1.5"/>
+                        </g>
+
+                        <g id="s6-root" transform="translate(1040, 450)">
+                            <g transform="translate(-330, -175)">
+                                <polygon points="0,100 150,18 740,18 590,100" fill="url(#enclosureTop)" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+                                <polygon points="590,100 740,18 740,390 590,470" fill="#11161c" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+                                <polygon points="0,100 590,100 590,470 0,470" fill="url(#devBody)" stroke="rgba(245,158,11,0.42)" stroke-width="2.8" filter="url(#softShadowSm)"/>
+
+                                <g id="s6-pcb-insert">
+                                    <polygon class="s6-screen" points="58,144 532,144 532,338 58,338" fill="url(#screenGlow)" stroke="#38bdf8" stroke-width="2.6"/>
+                                    <g class="s6-ui" font-family="JetBrains Mono, monospace">
+                                        <text x="86" y="190" fill="#ffc107" font-size="22" font-weight="700">ITFLYMODE // ONLINE</text>
+                                        <text x="86" y="222" fill="#6ee7b7" font-size="15">SYS CHECK | RAM OK | ADC CAL OK</text>
+                                        <path class="s6-wave" d="M 86 288 Q 130 234, 174 288 T 262 288 T 350 288 T 438 288 T 512 288"
+                                              fill="none" stroke="#38bdf8" stroke-width="4.5"/>
+                                        <path class="s6-wave2" d="M 86 316 Q 130 280, 174 316 T 262 316 T 350 316 T 438 316 T 512 316"
+                                              fill="none" stroke="#ffc107" stroke-width="2.5" opacity="0.8"/>
+                                    </g>
+                                </g>
+
+                                <g>
+                                    <rect x="590" y="195" width="32" height="44" rx="3" fill="#ffc107"/>
+                                    <rect x="590" y="285" width="32" height="44" rx="3" fill="#38bdf8"/>
+                                    <rect x="590" y="375" width="32" height="38" rx="3" fill="#ff3b30"/>
+                                    <path class="s6-cable" d="M 622 217 C 760 186, 830 290, 920 255" fill="none" stroke="#ffc107" stroke-width="8" stroke-linecap="round" stroke-dasharray="600" stroke-dashoffset="600"/>
+                                    <path class="s6-cable" d="M 622 307 C 760 320, 830 384, 920 358" fill="none" stroke="#38bdf8" stroke-width="8" stroke-linecap="round" stroke-dasharray="600" stroke-dashoffset="600"/>
+                                    <path class="s6-cable" d="M 622 394 C 740 436, 820 402, 920 438" fill="none" stroke="#ff3b30" stroke-width="8" stroke-linecap="round" stroke-dasharray="600" stroke-dashoffset="600"/>
+                                </g>
+
+                                <circle class="s6-led" cx="520" cy="414" r="10" fill="#10b981" filter="url(#glowGreen)"/>
+                                <text x="58" y="440" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="15">REV 2.4 // POWER 5V OK // ASSEMBLED</text>
+                            </g>
+
+                            <g class="s6-qa" transform="translate(155, -260)">
+                                <rect x="0" y="0" width="262" height="62" rx="31" fill="rgba(5,150,105,0.14)" stroke="#059669" stroke-width="2.4"/>
+                                <circle cx="34" cy="31" r="8" fill="#059669"/>
+                                <text x="58" y="37" fill="#047857" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700">QA PASSED</text>
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+
+            </div>
+
+            <svg class="stage-fx" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle id="focalRing" cx="1040" cy="450" r="24" fill="none" stroke="#ffc107" stroke-width="2.5" opacity="0"/>
+                <circle id="focalDot" cx="1040" cy="450" r="4" fill="#ffc107" opacity="0"/>
+            </svg>
+
+            <div class="hud-panel" id="hudPanel">
+                <div class="hud-index" id="hudIndex">Этап 01 // SKETCH & PCB DESIGN</div>
+                <div class="hud-title" id="hudTitle">Проектируем печатную плату</div>
+                <div class="hud-desc" id="hudDesc">Сначала рисуем схему на бумаге, затем переносим в САПР: трассируем разноцветные дорожки, размещаем чипы SOIC-8/9 и проверяем плату.</div>
+                <div class="hud-tags" id="hudTags">
+                    <span class="hud-tag">НАБРОСОК</span>
+                    <span class="hud-tag">ТРАССИРОВКА</span>
+                    <span class="hud-tag">SOIC-8 / 9</span>
+                </div>
+            </div>
+
+            <div class="stage-rail" id="stageRail">
+                <div class="rail-item active"><span>01</span><span class="rail-bar"></span></div>
+                <div class="rail-item"><span>02</span><span class="rail-bar"></span></div>
+                <div class="rail-item"><span>03</span><span class="rail-bar"></span></div>
+                <div class="rail-item"><span>04</span><span class="rail-bar"></span></div>
+                <div class="rail-item"><span>05</span><span class="rail-bar"></span></div>
+                <div class="rail-item"><span>06</span><span class="rail-bar"></span></div>
+            </div>
+
+            <div class="scroll-hint" id="scrollHint">Листайте вниз — полный цикл создания устройства</div>
+        </div>
+    </section>
+
+    <main class="container">
+        <div class="section process-cta visible">
+            <h2>Нужно своё устройство?</h2>
+            <p>Разработаю схему, плату, корпус и прошивку под задачу — от идеи до готового образца.</p>
+            <a href="shop.html" class="btn">Перейти в товары и услуги</a>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2026 ITFLYMODE | Свяжитесь со мной: <a href="mailto:itflymode.contact@gmail.com">itflymode.contact@gmail.com</a></p>
+    </footer>
+
+    <script src="cyber.js" defer></script>
+    <script src="theme.js" defer></script>
+
+    <script>
+        (function () {
+            const curtain = document.getElementById('introCurtain');
+            if (curtain) {
+                const hideIntro = () => curtain.classList.add('done');
+                setTimeout(hideIntro, 2200);
+                window.addEventListener('wheel', hideIntro, { once: true, passive: true });
+                window.addEventListener('touchstart', hideIntro, { once: true, passive: true });
+            }
+
+            const endMenuWrap = document.getElementById('endMenuWrap');
+            const menuBtn = document.getElementById('menuBtn');
+            const navPopover = document.getElementById('navPopover');
+
+            if (menuBtn && navPopover) {
+                menuBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isOpen = navPopover.classList.toggle('open');
+                    menuBtn.setAttribute('aria-expanded', String(isOpen));
+                });
+                document.addEventListener('click', (e) => {
+                    if (!endMenuWrap.contains(e.target)) {
+                        navPopover.classList.remove('open');
+                        menuBtn.setAttribute('aria-expanded', 'false');
+                    }
+                });
+            }
+
+            const bbTop = document.getElementById('bb-holes-top');
+            const bbBot = document.getElementById('bb-holes-bot');
+            function buildBreadboardHoles() {
+                if (!bbTop || !bbBot) return;
+                let htmlTop = '';
+                let htmlBot = '';
+                for (let c = 0; c < 24; c++) {
+                    const x = 44 + c * 27;
+                    for (let r = 0; r < 5; r++) {
+                        const yTop = 68 + r * 27;
+                        htmlTop += `<circle cx="${x}" cy="${yTop}" r="4"/>`;
+                        const yBot = 252 + r * 27;
+                        htmlBot += `<circle cx="${x}" cy="${yBot}" r="4"/>`;
+                    }
+                    htmlTop += `<circle cx="${x}" cy="32" r="3"/><circle cx="${x}" cy="52" r="3"/>`;
+                    htmlBot += `<circle cx="${x}" cy="408" r="3"/><circle cx="${x}" cy="428" r="3"/>`;
+                }
+                bbTop.innerHTML = htmlTop;
+                bbBot.innerHTML = htmlBot;
+            }
+            buildBreadboardHoles();
+
+            const scrolly = document.getElementById('scrolly');
+            if (!scrolly) return;
+
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduce) {
+                document.documentElement.classList.add('reduced-motion');
+                if (endMenuWrap) endMenuWrap.classList.add('visible');
+                return;
+            }
+
+            const scenes = Array.from(scrolly.querySelectorAll('.scene'));
+            const N = scenes.length;
+            const progressFill = document.getElementById('progressFill');
+            const railItems = Array.from(document.querySelectorAll('#stageRail .rail-item'));
+            const scrollHint = document.getElementById('scrollHint');
+
+            const hudPanel = document.getElementById('hudPanel');
+            const hudIndex = document.getElementById('hudIndex');
+            const hudTitle = document.getElementById('hudTitle');
+            const hudDesc = document.getElementById('hudDesc');
+            const hudTags = document.getElementById('hudTags');
+
+            const focalRing = document.getElementById('focalRing');
+            const focalDot = document.getElementById('focalDot');
+
+            const stepData = [
+                {
+                    idx: 'Этап 01 // SKETCH & PCB DESIGN',
+                    title: 'Проектируем печатную плату',
+                    desc: 'Сначала рисуем детальную схему на синем листе, затем переносим в САПР на мониторе: трассируем разноцветные дорожки разной толщины, размещаем QFP/SOIC чипы и проверяем плату.',
+                    tags: ['НАБРОСОК', 'ТРАССИРОВКА', 'QFP / SOIC']
+                },
+                {
+                    idx: 'Этап 02 // PROTOTYPING',
+                    title: 'Программируем микроконтроллер',
+                    desc: 'Переносим ядро на белую макетную плату: подключаем разноцветные провода, светодиоды и прошиваем логику через отладочный интерфейс.',
+                    tags: ['BREADBOARD', 'DIP-28 MCU', 'UART / USB']
+                },
+                {
+                    idx: 'Этап 03 // SMD SOLDERING',
+                    title: 'Паяем компоненты на плату',
+                    desc: 'Переносим схему на матовую чёрную печатную плату с золотыми дорожками: прецизионная пайка SMD-компонентов студийным паяльником с контролем температуры.',
+                    tags: ['BLACK PCB', 'ENIG 1.6mm', '345 °C']
+                },
+                {
+                    idx: 'Этап 04 // CAD ENCLOSURE',
+                    title: 'Проектируем корпус устройства',
+                    desc: 'В параметрической САПР проектируем корпус: стенки, стойки под винты M3, вентиляционные прорези и вырез под экран.',
+                    tags: ['CAD', 'STL', '±0.1 mm']
+                },
+                {
+                    idx: 'Этап 05 // 3D PRINT',
+                    title: 'Печатаем корпус устройства',
+                    desc: 'Открытый 3D-принтер допечатывает спроектированный корпус слой за слоем — цикл проектирования и производства замыкается.',
+                    tags: ['FDM 0.4mm', 'PLA+ / PETG', '215 °C']
+                },
+                {
+                    idx: 'Этап 06 // ASSEMBLY & TEST',
+                    title: 'Собираем и тестируем устройство',
+                    desc: 'Вставляем чёрную плату в напечатанный корпус, подключаем интерфейсы и запускаем финальный тест системы.',
+                    tags: ['ASSEMBLED', 'POWER 5V', 'QA PASSED']
+                }
+            ];
+
+            // Сцена 1
+            const s1Paper = document.getElementById('s1-paper');
+            const s1Monitor = document.getElementById('s1-monitor');
+            const s1MonitorInner = document.getElementById('s1-monitor-inner');
+            const s1BpFine = Array.from(document.querySelectorAll('.s1-bp-fine'));
+            const s1BpText = Array.from(document.querySelectorAll('.s1-bp-text'));
+            const s1Thick = Array.from(document.querySelectorAll('.s1-trace-thick'));
+            const s1Med = Array.from(document.querySelectorAll('.s1-trace-med'));
+            const s1Thin = Array.from(document.querySelectorAll('.s1-trace-thin'));
+            const s1Yellow = Array.from(document.querySelectorAll('.s1-trace-yellow'));
+
+            // Сцена 2
+            const s2Root = document.getElementById('s2-root');
+            const s2Wires = Array.from(document.querySelectorAll('.s2-wire'));
+            const s2CodeLines = Array.from(document.querySelectorAll('.s2-codeline'));
+            const s2CodeBox = document.querySelector('.s2-code');
+            const s2LedRed = document.querySelector('.s2-led-red');
+            const s2LedGreen = document.querySelector('.s2-led-green');
+            const s2McuLed = document.querySelector('.s2-mcu-led');
+            const s2Pulse = document.querySelector('.s2-pulse');
+
+            // Сцена 3
+            const s3Root = document.getElementById('s3-root');
+            const s3Iron = document.getElementById('s3-iron');
+            const s3Pts = Array.from(document.querySelectorAll('.s3-pt'));
+            const s3Smokes = Array.from(document.querySelectorAll('.s3-smoke'));
+            const s3TempBar = document.querySelector('.s3-temp-bar');
+            const s3Traces = Array.from(document.querySelectorAll('.s3-trace'));
+
+            // Сцена 4
+            const s4Root = document.getElementById('s4-root');
+            const s4Part = document.getElementById('s4-part');
+            const s4LeftPcb = document.getElementById('s4-left-pcb');
+            const s4Dims = document.querySelector('.s4-dims');
+
+            // Сцена 5
+            const s5Root = document.getElementById('s5-root');
+            const s5Head = document.querySelector('.s5-head');
+            const s5Fan = document.querySelector('.s5-fan');
+            const s5Spool = document.querySelector('.s5-spool');
+            const s5Layers = Array.from(document.querySelectorAll('.s5-layer'));
+
+            // Сцена 6
+            const s6Root = document.getElementById('s6-root');
+            const s6PcbInsert = document.getElementById('s6-pcb-insert');
+            const s6Ui = document.querySelector('.s6-ui');
+            const s6Cables = Array.from(document.querySelectorAll('.s6-cable'));
+            const s6Led = document.querySelector('.s6-led');
+            const s6Qa = document.querySelector('.s6-qa');
+            const s6Waves = Array.from(document.querySelectorAll('.s6-wave, .s6-wave2'));
+
+            const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+            const lerp = (a, b, t) => a + (b - a) * t;
+            const smooth = (a, b, x) => {
+                const t = clamp((x - a) / (b - a), 0, 1);
+                return t * t * (3 - 2 * t);
+            };
+
+            let targetG = 0;
+            let g = 0;
+            let activeIdx = -1;
+
+            function measure() {
+                const rect = scrolly.getBoundingClientRect();
+                const total = scrolly.offsetHeight - window.innerHeight;
+                if (total <= 0) return 0;
+                return clamp(-rect.top / total, 0, 1);
+            }
+
+            function render(progress, time) {
+                if (progressFill) progressFill.style.width = (progress * 100).toFixed(2) + '%';
+
+                if (scrollHint) {
+                    scrollHint.style.opacity = progress > 0.02 ? '0' : '0.8';
+                }
+
+                if (endMenuWrap) {
+                    endMenuWrap.classList.toggle('visible', progress >= 0.93);
+                }
+
+                if (focalRing && focalDot) {
+                    const k = progress * N;
+                    const nearest = Math.round(k);
+                    const dist = Math.abs(k - nearest);
+                    const isBoundary = nearest >= 1 && nearest <= N - 1;
+                    if (isBoundary) {
+                        const p = clamp(1 - dist / 0.32, 0, 1);
+                        focalRing.setAttribute('r', lerp(18, 120, p).toFixed(1));
+                        focalRing.setAttribute('opacity', (p * 0.45).toFixed(2));
+                        focalDot.setAttribute('opacity', (p * 0.65).toFixed(2));
+                    } else {
+                        focalRing.setAttribute('opacity', '0');
+                        focalDot.setAttribute('opacity', '0');
+                    }
+                }
+
+                const margin = 0.10;
+
+                for (let i = 0; i < N; i++) {
+                    const p = progress * N - i;
+                    const scene = scenes[i];
+
+                    const fadeIn = (i === 0) ? 1 : smooth(-margin, margin, p);
+                    const fadeOut = (i === N - 1) ? 1 : 1 - smooth(1 - margin, 1 + margin, p);
+                    const op = fadeIn * fadeOut;
+
+                    scene.style.opacity = op.toFixed(3);
+                    scene.style.visibility = op > 0.005 ? 'visible' : 'hidden';
+
+                    let camScale = 1;
+                    let camY = 0;
+                    let camBlur = 0;
+
+                    if (i !== 0) {
+                        const tIn = smooth(-margin, 0.12, p);
+                        camScale *= lerp(1.05, 1, tIn);
+                        camY += lerp(24, 0, tIn);
+                        camBlur += lerp(1.4, 0, tIn);
+                    }
+                    if (i !== N - 1) {
+                        const tOut = smooth(0.88, 1 + margin, p);
+                        camScale *= lerp(1, 1.06, tOut);
+                        camY += lerp(0, -20, tOut);
+                        camBlur += lerp(0, 1.4, tOut);
+                    }
+
+                    if (op > 0.005 || (p > -0.3 && p < 1.3)) {
+                        scene.style.transform =
+                            'translate3d(0,' + camY.toFixed(2) + 'px,0) scale(' + camScale.toFixed(4) + ')';
+                        scene.style.filter = camBlur > 0.15 ? 'blur(' + camBlur.toFixed(2) + 'px)' : 'none';
+                    }
+
+                    // ===== СЦЕНА 1 =====
+                    if (i === 0 && p > -0.35 && p < 1.35) {
+                        s1BpFine.forEach((el, j) => {
+                            const len = parseFloat(el.getAttribute('stroke-dasharray')) || 600;
+                            const t = smooth(0.01 + (j % 12) * 0.014, 0.18 + (j % 12) * 0.014, p);
+                            el.style.strokeDashoffset = (len * (1 - t)).toFixed(1);
+                        });
+                        s1BpText.forEach((el, j) => {
+                            el.style.opacity = smooth(0.16 + j * 0.02, 0.26 + j * 0.02, p).toFixed(2);
+                        });
+
+                        const tPan = smooth(0.24, 0.56, p);
+                        if (s1Paper) {
+                            const px = lerp(0, -360, tPan);
+                            const py = lerp(0, 70, tPan);
+                            const ps = lerp(1, 0.62, tPan);
+                            s1Paper.setAttribute('transform',
+                                'translate(' + px.toFixed(1) + ',' + py.toFixed(1) + ') scale(' + ps.toFixed(3) + ')');
+                            s1Paper.style.opacity = lerp(1, 0.14, tPan).toFixed(2);
+                        }
+                        if (s1Monitor) {
+                            const mx = lerp(1190, 1040, tPan);
+                            const my = lerp(485, 445, tPan);
+                            const ms = lerp(0.84, 1.03, tPan);
+                            s1Monitor.setAttribute('transform',
+                                'translate(' + mx.toFixed(1) + ',' + my.toFixed(1) + ') scale(' + ms.toFixed(3) + ')');
+                            s1Monitor.style.opacity = smooth(0.24, 0.48, p).toFixed(2);
+                        }
+                        if (s1MonitorInner) {
+                            const tZoom = smooth(0.82, 1.04, p);
+                            const zs = lerp(1, 1.65, tZoom);
+                            s1MonitorInner.setAttribute('transform',
+                                'translate(1040,445) scale(' + zs.toFixed(3) + ') translate(-1040,-445)');
+                        }
+
+                        const tThick = smooth(0.36, 0.72, p);
+                        s1Thick.forEach(el => el.style.strokeDashoffset = (1200 * (1 - tThick)).toFixed(1));
+
+                        const tMed = smooth(0.42, 0.80, p);
+                        s1Med.forEach(el => el.style.strokeDashoffset = (1100 * (1 - tMed)).toFixed(1));
+
+                        const tThin = smooth(0.48, 0.86, p);
+                        s1Thin.forEach(el => el.style.strokeDashoffset = (700 * (1 - tThin)).toFixed(1));
+
+                        const tYellow = smooth(0.52, 0.90, p);
+                        s1Yellow.forEach(el => el.style.strokeDashoffset = (900 * (1 - tYellow)).toFixed(1));
+                    }
+
+                    // ===== СЦЕНА 2 =====
+                    else if (i === 1 && p > -0.35 && p < 1.35) {
+                        const tOut = smooth(-0.05, 0.64, p);
+                        const sc = lerp(2.15, 1.0, tOut);
+                        const cy = lerp(-12, 0, tOut);
+                        if (s2Root) {
+                            s2Root.setAttribute('transform',
+                                'translate(1040,' + (450 + cy).toFixed(1) + ') scale(' + sc.toFixed(4) + ') translate(-1040,-450)');
+                        }
+
+                        s2Wires.forEach((el, j) => {
+                            el.style.opacity = smooth(0.12 + j * 0.05, 0.28 + j * 0.05, p).toFixed(2);
+                        });
+
+                        if (s2CodeBox) {
+                            s2CodeBox.setAttribute('opacity', smooth(0.26, 0.52, p).toFixed(2));
+                        }
+                        s2CodeLines.forEach((el, j) => {
+                            el.style.opacity = smooth(0.30 + j * 0.07, 0.44 + j * 0.07, p).toFixed(2);
+                        });
+
+                        if (s2LedRed) {
+                            s2LedRed.setAttribute('opacity', (0.35 + 0.65 * Math.abs(Math.sin(time * 4.5))).toFixed(2));
+                        }
+                        if (s2LedGreen) {
+                            s2LedGreen.setAttribute('opacity', (0.35 + 0.65 * Math.abs(Math.cos(time * 3.8))).toFixed(2));
+                        }
+                        if (s2McuLed) {
+                            s2McuLed.setAttribute('opacity', (0.5 + 0.5 * Math.sin(time * 6)).toFixed(2));
+                        }
+                        if (s2Pulse) {
+                            const px = lerp(-40, 280, (time * 0.7) % 1);
+                            s2Pulse.setAttribute('cx', px.toFixed(1));
+                        }
+                    }
+
+                    // ===== СЦЕНА 3 (ЧЁРНАЯ ПЛАТА + РЕАЛИСТИЧНЫЙ ПАЯЛЬНИК) =====
+                    else if (i === 2 && p > -0.35 && p < 1.35) {
+                        const tIn = smooth(-margin, 0.14, p);
+                        const sc = lerp(0.92, 1.0, tIn);
+                        if (s3Root) {
+                            s3Root.setAttribute('transform',
+                                'translate(1040,450) scale(' + sc.toFixed(4) + ') translate(-1040,-450)');
+                        }
+
+                        // Паяльник парит и плавно движется по точкам пайки
+                        if (s3Iron) {
+                            const ti = smooth(0.06, 0.88, p);
+                            // Путь: от SMD резисторов -> к QFP -> к разъёму
+                            const ix = lerp(1010, 690, ti) + Math.sin(ti * Math.PI * 3) * 35;
+                            const iy = lerp(290, 470, ti) + Math.cos(ti * Math.PI * 2) * 22;
+                            const irot = lerp(28, 46, Math.sin(ti * Math.PI * 2) * 0.5 + 0.5);
+                            s3Iron.setAttribute('transform',
+                                'translate(' + ix.toFixed(1) + ',' + iy.toFixed(1) + ') rotate(' + irot.toFixed(1) + ')');
+                        }
+
+                        // Капли припоя появляются по мере прохождения
+                        s3Pts.forEach((el, j) => {
+                            const th = 0.08 + (j / s3Pts.length) * 0.72;
+                            const ts = smooth(th, th + 0.07, p);
+                            el.setAttribute('r', (6.5 * ts).toFixed(1));
+                        });
+
+                        // Дым
+                        s3Smokes.forEach((el, j) => {
+                            const ts = smooth(0.14 + j * 0.10, 0.64 + j * 0.10, p);
+                            el.setAttribute('opacity', (ts * (0.55 - 0.20 * Math.sin(time * 2.8 + j))).toFixed(2));
+                            el.setAttribute('transform', 'translate(0,' + (-18 * ts).toFixed(1) + ')');
+                        });
+
+                        // Пульсация дорожек/температуры
+                        if (s3TempBar) {
+                            const tw = 120 + 30 * Math.sin(time * 2.4);
+                            s3TempBar.setAttribute('width', tw.toFixed(1));
+                        }
+                        s3Traces.forEach((el, j) => {
+                            el.style.opacity = (0.82 + 0.18 * Math.sin(time * 2 + j * 0.6)).toFixed(2);
+                        });
+                    }
+
+                    // ===== СЦЕНА 4 =====
+                    else if (i === 3 && p > -0.35 && p < 1.35) {
+                        const tProg = smooth(0.04, 0.98, p);
+                        const zoom = lerp(0.86, 1.22, tProg);
+                        const clockwise = lerp(-14, 22, tProg);
+
+                        if (s4Root) {
+                            s4Root.setAttribute('transform',
+                                'translate(1040,450) scale(' + zoom.toFixed(4) + ')');
+                        }
+                        if (s4Part) {
+                            s4Part.setAttribute('transform', 'rotate(' + clockwise.toFixed(2) + ')');
+                        }
+                        if (s4LeftPcb) {
+                            s4LeftPcb.setAttribute('opacity', (0.52 * (1 - smooth(0.75, 1.05, p))).toFixed(2));
+                        }
+                        if (s4Dims) {
+                            s4Dims.setAttribute('opacity', (smooth(0.08, 0.28, p) * (1 - smooth(0.78, 0.96, p))).toFixed(2));
+                        }
+                    }
+
+                    // ===== СЦЕНА 5 =====
+                    else if (i === 4 && p > -0.35 && p < 1.35) {
+                        const tIn = smooth(-margin, 0.14, p);
+                        const sc = lerp(1.12, 1.0, tIn);
+                        if (s5Root) {
+                            s5Root.setAttribute('transform',
+                                'translate(1040,450) scale(' + sc.toFixed(4) + ')');
+                        }
+                        if (s5Head) {
+                            const tt = smooth(0.04, 0.92, p);
+                            const hx = 175 + Math.sin(tt * Math.PI * 5.5) * 95;
+                            s5Head.setAttribute('transform', 'translate(' + hx.toFixed(1) + ',95)');
+                        }
+                        if (s5Fan) {
+                            s5Fan.setAttribute('transform', 'rotate(' + ((time * 420) % 360).toFixed(1) + ' 48 45)');
+                        }
+                        if (s5Spool) {
+                            s5Spool.setAttribute('transform', 'rotate(' + (-(time * 85) % 360).toFixed(1) + ' 55 55)');
+                        }
+                        s5Layers.forEach((el, j) => {
+                            const th = 0.06 + j * 0.09;
+                            const tl = smooth(th, th + 0.07, p);
+                            el.setAttribute('opacity', tl.toFixed(2));
+                            el.setAttribute('transform', 'translate(0,' + lerp(24, 0, tl).toFixed(1) + ')');
+                        });
+                    }
+
+                    // ===== СЦЕНА 6 =====
+                    else if (i === 5 && p > -0.35 && p < 1.35) {
+                        const tIn = smooth(-margin, 0.20, p);
+                        const sc = lerp(0.92, 1.0, tIn);
+                        if (s6Root) {
+                            s6Root.setAttribute('transform',
+                                'translate(1040,450) scale(' + sc.toFixed(4) + ')');
+                        }
+                        if (s6PcbInsert) {
+                            const tIns = smooth(0.02, 0.34, p);
+                            const ix = lerp(-120, 0, tIns);
+                            const iy = lerp(90, 0, tIns);
+                            s6PcbInsert.setAttribute('transform', 'translate(' + ix.toFixed(1) + ',' + iy.toFixed(1) + ')');
+                            s6PcbInsert.setAttribute('opacity', lerp(0.4, 1, tIns).toFixed(2));
+                        }
+                        if (s6Ui) {
+                            s6Ui.setAttribute('opacity', smooth(0.26, 0.58, p).toFixed(2));
+                        }
+                        s6Cables.forEach((el, j) => {
+                            const tc = smooth(0.18 + j * 0.10, 0.48 + j * 0.10, p);
+                            el.style.strokeDashoffset = (600 * (1 - tc)).toFixed(1);
+                        });
+                        if (s6Led) {
+                            const tL = smooth(0.42, 0.64, p);
+                            const pulse = 0.65 + 0.35 * Math.sin(time * 5.5);
+                            s6Led.setAttribute('opacity', (tL * pulse).toFixed(2));
+                        }
+                        if (s6Qa) {
+                            const tQ = smooth(0.58, 0.86, p);
+                            s6Qa.setAttribute('opacity', tQ.toFixed(2));
+                            s6Qa.setAttribute('transform',
+                                'translate(155,-260) scale(' + lerp(0.76, 1, tQ).toFixed(3) + ')');
+                        }
+                        s6Waves.forEach((el, j) => {
+                            const shift = (time * (34 + j * 14)) % 42;
+                            el.setAttribute('transform', 'translate(' + (-shift).toFixed(1) + ',0)');
+                        });
+                    }
+                }
+
+                const idx = Math.min(N - 1, Math.max(0, Math.floor(progress * N)));
+                if (idx !== activeIdx) {
+                    activeIdx = idx;
+                    railItems.forEach((el, j) => el.classList.toggle('active', j === idx));
+
+                    hudPanel.classList.add('switching');
+                    setTimeout(() => {
+                        const info = stepData[idx];
+                        hudIndex.textContent = info.idx;
+                        hudTitle.textContent = info.title;
+                        hudDesc.textContent = info.desc;
+                        hudTags.innerHTML = info.tags.map(t => '<span class="hud-tag">' + t + '</span>').join('');
+                        hudPanel.classList.remove('switching');
+                    }, 160);
+                }
+            }
+
+            function tick(ts) {
+                const time = ts ? ts / 1000 : 0;
+                targetG = measure();
+                g += (targetG - g) * 0.11;
+                if (Math.abs(targetG - g) < 0.0003) g = targetG;
+
+                render(g, time);
+                requestAnimationFrame(tick);
+            }
+
+            targetG = measure();
+            g = targetG;
+            render(g, 0);
+            requestAnimationFrame(tick);
+
+            window.addEventListener('resize', () => {
+                targetG = measure();
+            });
+        })();
+    </script>
+</body>
+</html>

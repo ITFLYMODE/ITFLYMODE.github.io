@@ -55,6 +55,7 @@
         <a href="articles.html">Статьи</a>
         <a href="firmware.html">Прошивки</a>
         <a href="shop.html">Товары</a>
+        <a href="process.html">Процесс</a>
         <a href="contacts.html">Контакты</a>
     </nav>
 
@@ -66,61 +67,16 @@
 
             <div class="shop-categories" id="shopCategories">
                 <button class="active" data-category="all">Все</button>
-                <button data-category="devices">Устройства</button>
-                <button data-category="clothing">Одежда</button>
                 <button data-category="services">Услуги</button>
                 <button data-category="books">Литература</button>
+                <button data-category="clothing">Мерч</button>
+                <button data-category="devices">Устройства</button>
+                <button data-category="tools">Инструменты</button>
             </div>
 
             <div class="products-grid" id="productsGrid">
 
-                <!-- УСТРОЙСТВА -->
-                <div class="product-card" data-category="devices">
-                    <span class="product-badge instock">В наличии</span>
-                    <img src="images/logo.jpg" alt="Устройство 1 от ITFLYMODE" loading="lazy">
-                    <div class="product-info">
-                        <h3>Устройство 1</h3>
-                        <p>Короткое описание товара.</p>
-                        <div class="product-price">1 500 ₽</div>
-                        <a href="https://t.me/ITFLYMODE" target="_blank" rel="noopener" class="btn">Купить</a>
-                    </div>
-                </div>
-
-                <div class="product-card" data-category="devices">
-                    <span class="product-badge out">Нет в наличии</span>
-                    <img src="images/logo.jpg" alt="Устройство 2 от ITFLYMODE" loading="lazy">
-                    <div class="product-info">
-                        <h3>Устройство 2</h3>
-                        <p>Короткое описание товара.</p>
-                        <div class="product-price">1 800 ₽</div>
-                        <a href="https://t.me/ITFLYMODE" target="_blank" rel="noopener" class="btn">Купить</a>
-                    </div>
-                </div>
-
-                <!-- ОДЕЖДА -->
-                <div class="product-card" data-category="clothing">
-                    <span class="product-badge instock">В наличии</span>
-                    <img src="images/logo.jpg" alt="Одежда 1 от ITFLYMODE" loading="lazy">
-                    <div class="product-info">
-                        <h3>Одежда 1</h3>
-                        <p>Короткое описание товара.</p>
-                        <div class="product-price">2 200 ₽</div>
-                        <a href="https://t.me/ITFLYMODE" target="_blank" rel="noopener" class="btn">Купить</a>
-                    </div>
-                </div>
-
-                <div class="product-card" data-category="clothing">
-                    <span class="product-badge out">Нет в наличии</span>
-                    <img src="images/logo.jpg" alt="Одежда 2 от ITFLYMODE" loading="lazy">
-                    <div class="product-info">
-                        <h3>Одежда 2</h3>
-                        <p>Короткое описание товара.</p>
-                        <div class="product-price">2 500 ₽</div>
-                        <a href="https://t.me/ITFLYMODE" target="_blank" rel="noopener" class="btn">Купить</a>
-                    </div>
-                </div>
-
-                <!-- УСЛУГИ (ОБНОВЛЕННЫЕ ЦЕНЫ) -->
+                <!-- 1. УСЛУГИ -->
                 <div class="product-card" data-category="services">
                     <span class="product-badge service">Услуга</span>
                     <img src="images/services/cardpcb.webp" alt="Разработка печатной платы под заказ — ITFLYMODE" loading="lazy">
@@ -161,11 +117,11 @@
                         <h3>Разработка под заказ</h3>
                         <p>Создам устройство с нуля: схема, корпус, прошивка.</p>
                         <div class="product-price">По договоренности</div>
-                        <a href="https://t.me/ITFLYMODE" target="_blank" rel="noopener" class="btn">Обсудить</a>
+                        <a href="https://t.me/ITFLYMODE" target="_blank" rel="noopener" class="btn">Заказать</a>
                     </div>
                 </div>
 
-                <!-- КНИГИ -->
+                <!-- 2. ЛИТЕРАТУРА -->
                 <div class="product-card" data-category="books">
                     <span class="product-badge out">В разработке</span>
                     <img src="images/books/book1.webp" alt="Книга ITFLYMODE — Theory & Design" loading="lazy">
@@ -196,6 +152,75 @@
                         <p>Полный цикл разработки устройств от схемы до готового продукта.</p>
                         <div class="product-price">1 999 ₽</div>
                         <a href="https://t.me/ITFLYMODE" target="_blank" rel="noopener" class="btn">Предзаказ</a>
+                    </div>
+                </div>
+
+                <!-- 3. МЕРЧ -->
+                <div class="product-card" data-category="clothing">
+                    <span class="product-badge instock">В наличии</span>
+                    <img src="images/clothing/cap.webp" alt="Брендовая бейсболка ITFLYMODE" loading="lazy">
+                    <div class="product-info">
+                        <h3>Бейсболка ITFLYMODE</h3>
+                        <p>Брендовая бейсболка в черном цвете с желтым логотипом.</p>
+                        <div class="product-price">799 ₽</div>
+                        <a href="https://t.me/ITFLYMODE" target="_blank" rel="noopener" class="btn">Купить</a>
+                    </div>
+                </div>
+
+                <div class="product-card" data-category="clothing">
+                    <span class="product-badge instock">В наличии</span>
+                    <img src="images/clothing/tshirt.webp" alt="Футболка ITFLYMODE с жёлтыми линиями" loading="lazy">
+                    <div class="product-info">
+                        <h3>Футболка ITFLYMODE</h3>
+                        <p>Брендовая футболка в черном цвете с желтым логотипом.</p>
+                        <div class="product-price">1 499 ₽</div>
+                        <a href="https://t.me/ITFLYMODE" target="_blank" rel="noopener" class="btn">Купить</a>
+                    </div>
+                </div>
+
+                <div class="product-card" data-category="clothing">
+                    <span class="product-badge instock">В наличии</span>
+                    <img src="images/clothing/bag.webp" alt="Брендовая сумка ITFLYMODE" loading="lazy">
+                    <div class="product-info">
+                        <h3>Сумка ITFLYMODE</h3>
+                        <p>Брендовая сумка в чёрном цвете с жёлтым логотипом.</p>
+                        <div class="product-price">2 199 ₽</div>
+                        <a href="https://t.me/ITFLYMODE" target="_blank" rel="noopener" class="btn">Купить</a>
+                    </div>
+                </div>
+
+                <!-- 4. УСТРОЙСТВА -->
+                <div class="product-card" data-category="devices">
+                    <span class="product-badge out">Нет в наличии</span>
+                    <img src="images/logo.jpg" alt="Устройство 1 от ITFLYMODE" loading="lazy">
+                    <div class="product-info">
+                        <h3>Устройство 1</h3>
+                        <p>Короткое описание товара.</p>
+                        <div class="product-price">1 500 ₽</div>
+                        <a href="https://t.me/ITFLYMODE" target="_blank" rel="noopener" class="btn">Купить</a>
+                    </div>
+                </div>
+
+                <div class="product-card" data-category="devices">
+                    <span class="product-badge out">Нет в наличии</span>
+                    <img src="images/logo.jpg" alt="Устройство 2 от ITFLYMODE" loading="lazy">
+                    <div class="product-info">
+                        <h3>Устройство 2</h3>
+                        <p>Короткое описание товара.</p>
+                        <div class="product-price">1 800 ₽</div>
+                        <a href="https://t.me/ITFLYMODE" target="_blank" rel="noopener" class="btn">Купить</a>
+                    </div>
+                </div>
+
+                <!-- 5. ИНСТРУМЕНТЫ -->
+                <div class="product-card" data-category="tools">
+                    <span class="product-badge instock">В наличии</span>
+                    <img src="images/clothing/loupe.webp" alt="Инженерные очки ITFLYMODE" loading="lazy">
+                    <div class="product-info">
+                        <h3>Инженерные очки</h3>
+                        <p>Очки с увеличением и LED-подсветкой для разработки и ремонта.</p>
+                        <div class="product-price">1 699 ₽</div>
+                        <a href="https://t.me/ITFLYMODE" target="_blank" rel="noopener" class="btn">Купить</a>
                     </div>
                 </div>
 
